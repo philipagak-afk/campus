@@ -1,0 +1,38 @@
+
+### Register a new user
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "John Doe",
+  "email": "johndoe@example.com",
+  "password": "Campus123!",
+  "phone": "0712345678"
+}
+
+
+### Login an existing user
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "johndoe@example.com",
+  "password": "Campus123!"
+}
+
+
+
+### Get currently logged-in user
+GET http://localhost:5000/api/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjNTBiZGYwOGZiMDk0ZDg0ZjJiMjQiLCJpYXQiOjE3OTcwMTgyMTEsImV4cCI6MTc5NzYyMzAxMX0.UGwqNn8typ06WEBaU-Q7qG0JsbeNi2hSeXipwA7EhEU
+
+
+### Update user profile
+PUT http://localhost:5000/api/auth/profile
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjNTBiZGYwOGZiMDk0ZDg0ZjJiMjQiLCJpYXQiOjE3OTcwMTg0MDUsImV4cCI6MTc5NzYyMzIwNX0.UIpWaXQpF2a5kobWg39_TlvUIORCj1Q9dr-V2SGcw88
+
+{
+  "fullName": "John Doe Updated",
+  "phone": "0798765432"
+}
