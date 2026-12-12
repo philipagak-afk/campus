@@ -41,7 +41,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjN
 ### Create a product listing
 POST http://localhost:5000/api/products
 Content-Type: application/json
-Authorization: Bearer 
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjNTBiZGYwOGZiMDk0ZDg0ZjJiMjQiLCJpYXQiOjE3OTcxMDAwMzEsImV4cCI6MTc5NzcwNDgzMX0.r87oogusCB0IV4ozr7TFwfTNreYI20BKcBBzv3UEFO8
 
 {
   "title": "HP EliteBook Laptop",
@@ -51,3 +51,16 @@ Authorization: Bearer
   "category": "6b1d8070f7dd7a41e098a54d",
   "location": "Nairobi, Kenya"
 }
+
+### Assign university to user
+PUT http://localhost:5000/api/auth/profile
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjNTBiZGYwOGZiMDk0ZDg0ZjJiMjQiLCJpYXQiOjE3OTcxMDAwMzEsImV4cCI6MTc5NzcwNDgzMX0.r87oogusCB0IV4ozr7TFwfTNreYI20BKcBBzv3UEFO8
+
+{
+  "university": "6b1d81f9f7dd7a41e098a551"
+}
+
+
+### Get all available products
+GET http://localhost:5000/api/products

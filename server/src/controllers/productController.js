@@ -1,5 +1,8 @@
 
 const Product = require('../models/Product')
+require('../models/Category')
+require('../models/User')
+require('../models/University')
 
 // Create a new product listing
 const createProduct = async (req, res) => {
@@ -56,6 +59,33 @@ const createProduct = async (req, res) => {
   }
 }
 
+
+const getProducts = async (req, res) => {
+  try {
+    const products = await Product.find({
+      status: 'available',
+    })
+      .populate('seller', 'fullName email')
+      .populate('category', 'name')
+      .populate('university', 'name abbreviation')
+      .sort({ createdAt: -1 })
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      products,
+    })
+  } catch (error) {
+    console.error('Get products error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to retrieve products',
+    })
+  }
+}
+
 module.exports = {
   createProduct,
+  getProducts,
 }
