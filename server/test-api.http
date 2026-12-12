@@ -36,3 +36,18 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjN
   "fullName": "John Doe Updated",
   "phone": "0798765432"
 }
+
+
+### Create a product listing
+POST http://localhost:5000/api/products
+Content-Type: application/json
+Authorization: Bearer 
+
+{
+  "title": "HP EliteBook Laptop",
+  "description": "HP EliteBook in good condition, suitable for students.",
+  "price": 25000,
+  "condition": "used",
+  "category": "6b1d8070f7dd7a41e098a54d",
+  "location": "Nairobi, Kenya"
+}

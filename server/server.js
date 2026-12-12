@@ -4,6 +4,8 @@ const cors = require('cors')
 require('dotenv').config()
 
 const connectDB = require('./src/config/db')
+const authRoutes = require('./src/routes/authRoutes')
+const productRoutes = require('./src/routes/productRoutes')
 
 const app = express()
 
@@ -12,9 +14,10 @@ app.use(cors({
 }))
 
 app.use(express.json())
-const authRoutes = require('./src/routes/authRoutes')
 
+// API routes
 app.use('/api/auth', authRoutes)
+app.use('/api/products', productRoutes)
 
 // Welcome route
 app.get('/', (req, res) => {
@@ -23,7 +26,7 @@ app.get('/', (req, res) => {
   })
 })
 
-// Health check route
+// Health check
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
