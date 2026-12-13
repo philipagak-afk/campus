@@ -172,6 +172,53 @@ const updateCategory = async (req, res) => {
 }
 
 
+// Delete a category (admin only)
+const deleteCategory = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only administrators can delete categories',
+      })
+    }
+
+    const category = await Category.findById(req.params.id)
+
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        message: 'Category not found',
+      })
+    }
+
+    if (!category.isActive) {
+      return res.status(400).json({
+        success: false,
+        message: 'Category is already inactive',
+      })
+    }
+
+    category.isActive = false
+
+    await category.save()
+
+    res.status(200).json({
+      success: true,
+      message: 'Category deactivated successfully',
+      category,
+    })
+  } catch (error) {
+    console.error('Delete category error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to delete category',
+    })
+  }
+}
+
+
+
 
 
 module.exports = {
@@ -179,4 +226,5 @@ module.exports = {
   getCategoryById,
   createCategory,
   updateCategory,
+  deleteCategory,
 }

@@ -120,3 +120,9 @@ Authorization: Bearer ""
 }
 
 
+
+### Delete a category (soft delete)
+DELETE http://localhost:5000/api/categories/6b1edc951580955900423fa1
+Authorization: Bearer ""
+
+
