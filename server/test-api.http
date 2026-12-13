@@ -64,3 +64,21 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjN
 
 ### Get all available products
 GET http://localhost:5000/api/products
+
+
+### Get a single product
+GET http://localhost:5000/api/products/6b1d928c0e294fdf9d467b4d
+ 
+
+### Update a product listing
+PUT http://localhost:5000/api/products/6b1d928c0e294fdf9d467b4d
+Content-Type: application/json
+Authorization: Bearer ""
+
+{
+  "title": "HP EliteBook Laptop - Updated",
+  "description": "HP EliteBook in excellent working condition, perfect for students.",
+  "price": 28000,
+  "condition": "like-new",
+  "location": "Nairobi, Kenya"
+}
