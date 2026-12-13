@@ -116,9 +116,87 @@ const createUniversity = async (req, res) => {
 }
 
 
+ // Update an existing university (admin only)
+const updateUniversity = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only administrators can update universities',
+      })
+    }
+
+    const university = await University.findById(req.params.id)
+
+    if (!university) {
+      return res.status(404).json({
+        success: false,
+        message: 'University not found',
+      })
+    }
+
+    const {
+      name,
+      abbreviation,
+      location,
+      type,
+      website,
+      logo,
+      isVerified,
+    } = req.body
+
+    if (name !== undefined) {
+      if (!name.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: 'University name cannot be empty',
+        })
+      }
+
+      const existingUniversity = await University.findOne({
+        name: name.trim(),
+        _id: { $ne: university._id },
+      })
+
+      if (existingUniversity) {
+        return res.status(409).json({
+          success: false,
+          message: 'Another university already uses this name',
+        })
+      }
+
+      university.name = name.trim()
+    }
+
+    if (abbreviation !== undefined) university.abbreviation = abbreviation
+    if (location !== undefined) university.location = location
+    if (type !== undefined) university.type = type
+    if (website !== undefined) university.website = website
+    if (logo !== undefined) university.logo = logo
+    if (isVerified !== undefined) university.isVerified = isVerified
+
+    await university.save()
+
+    res.status(200).json({
+      success: true,
+      message: 'University updated successfully',
+      university,
+    })
+  } catch (error) {
+    console.error('Update university error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to update university',
+    })
+  }
+}
+
+
 
 module.exports = {
   getUniversities,
   getUniversityById,
   createUniversity,
+  updateUniversity,
 }
