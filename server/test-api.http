@@ -82,3 +82,8 @@ Authorization: Bearer ""
   "condition": "like-new",
   "location": "Nairobi, Kenya"
 }
+
+
+### Delete a product listing
+DELETE http://localhost:5000/api/products/6b1d928c0e294fdf9d467b4d
+Authorization: Bearer ""

@@ -7,6 +7,7 @@ const {
   getProducts,
   getProductById,
   updateProduct,
+  deleteProduct,
 } = require('../controllers/productController')
 
 const { protect } = require('../middleware/authMiddleware')
@@ -22,5 +23,8 @@ router.get('/:id', getProductById)
 
 // Update a product listing
 router.put('/:id', protect, updateProduct)
+
+// Delete a product listing
+router.delete('/:id', protect, deleteProduct)
 
 module.exports = router
