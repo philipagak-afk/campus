@@ -6,6 +6,7 @@ const {
   getCategories,
   getCategoryById,
   createCategory,
+  updateCategory,
 } = require('../controllers/categoryController')
 
 const { protect } = require('../middleware/authMiddleware')
@@ -18,5 +19,8 @@ router.post('/', protect, createCategory)
 
 // Get a single category
 router.get('/:id', getCategoryById)
+
+// Update a category (admin only)
+router.put('/:id', protect, updateCategory)
 
 module.exports = router

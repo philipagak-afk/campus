@@ -108,3 +108,15 @@ Authorization: Bearer ""
   "description": "Textbooks, revision materials and academic books"
 }
 
+
+### Update a category
+PUT http://localhost:5000/api/categories/6b1edc951580955900423fa1
+Content-Type: application/json
+Authorization: Bearer ""
+
+{
+  "name": "Books & Stationery",
+  "description": "Textbooks, notebooks, stationery and academic materials"
+}
+
+

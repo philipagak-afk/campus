@@ -106,9 +106,77 @@ const createCategory = async (req, res) => {
 }
 
 
+// Update an existing category (admin only)
+const updateCategory = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only administrators can update categories',
+      })
+    }
+
+    const category = await Category.findById(req.params.id)
+
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        message: 'Category not found',
+      })
+    }
+
+    const { name, description, image, isActive } = req.body
+
+    if (name !== undefined) {
+      if (!name.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Category name cannot be empty',
+        })
+      }
+
+      const existingCategory = await Category.findOne({
+        name: name.trim(),
+        _id: { $ne: category._id },
+      })
+
+      if (existingCategory) {
+        return res.status(409).json({
+          success: false,
+          message: 'Another category already uses this name',
+        })
+      }
+
+      category.name = name.trim()
+    }
+
+    if (description !== undefined) category.description = description
+    if (image !== undefined) category.image = image
+    if (isActive !== undefined) category.isActive = isActive
+
+    await category.save()
+
+    res.status(200).json({
+      success: true,
+      message: 'Category updated successfully',
+      category,
+    })
+  } catch (error) {
+    console.error('Update category error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to update category',
+    })
+  }
+}
+
+
+
 
 module.exports = {
   getCategories,
   getCategoryById,
   createCategory,
+  updateCategory,
 }
