@@ -132,3 +132,17 @@ GET http://localhost:5000/api/universities
 
 ### Get a single university
 GET http://localhost:5000/api/universities/6b1d81f9f7dd7a41e098a551
+
+
+### Create a new university
+POST http://localhost:5000/api/universities
+Content-Type: application/json
+Authorization: Bearer ""
+
+{
+  "name": "Kenyatta University",
+  "abbreviation": "KU",
+  "location": "Kahawa, Nairobi, Kenya",
+  "type": "university",
+  "website": "https://www.ku.ac.ke"
+}

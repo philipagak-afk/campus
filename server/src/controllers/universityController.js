@@ -51,7 +51,74 @@ const getUniversityById = async (req, res) => {
 }
 
 
+// Create a new university (admin only)
+const createUniversity = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only administrators can create universities',
+      })
+    }
+
+    const {
+      name,
+      abbreviation,
+      location,
+      type,
+      website,
+      logo,
+    } = req.body
+
+    // Check required fields
+    if (!name || !name.trim() || !location || !location.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'University name and location are required',
+      })
+    }
+
+    // Check whether the university already exists
+    const existingUniversity = await University.findOne({
+      name: name.trim(),
+    })
+
+    if (existingUniversity) {
+      return res.status(409).json({
+        success: false,
+        message: 'University already exists',
+      })
+    }
+
+    const university = await University.create({
+      name: name.trim(),
+      abbreviation,
+      location: location.trim(),
+      type,
+      website,
+      logo,
+      isVerified: true,
+    })
+
+    res.status(201).json({
+      success: true,
+      message: 'University created successfully',
+      university,
+    })
+  } catch (error) {
+    console.error('Create university error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to create university',
+    })
+  }
+}
+
+
+
 module.exports = {
   getUniversities,
   getUniversityById,
+  createUniversity,
 }
