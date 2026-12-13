@@ -96,3 +96,15 @@ GET http://localhost:5000/api/categories
 
 ### Get a single category
 GET http://localhost:5000/api/categories/
+
+
+### Create a new category
+POST http://localhost:5000/api/categories
+Content-Type: application/json
+Authorization: Bearer ""
+
+{
+  "name": "Books",
+  "description": "Textbooks, revision materials and academic books"
+}
+
