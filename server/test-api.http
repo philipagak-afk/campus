@@ -126,3 +126,5 @@ DELETE http://localhost:5000/api/categories/6b1edc951580955900423fa1
 Authorization: Bearer ""
 
 
+### Get all verified universities
+GET http://localhost:5000/api/universities

@@ -7,6 +7,7 @@ const connectDB = require('./src/config/db')
 const authRoutes = require('./src/routes/authRoutes')
 const productRoutes = require('./src/routes/productRoutes')
 const categoryRoutes = require('./src/routes/categoryRoutes')
+const universityRoutes = require('./src/routes/universityRoutes')
 
 const app = express()
 
@@ -20,6 +21,7 @@ app.use(express.json())
 app.use('/api/auth', authRoutes)
 app.use('/api/products', productRoutes)
 app.use('/api/categories', categoryRoutes)
+app.use('/api/universities', universityRoutes)
 
 // Welcome route
 app.get('/', (req, res) => {
