@@ -91,3 +91,8 @@ Authorization: Bearer ""
 
 ### Get all active categories
 GET http://localhost:5000/api/categories
+
+
+
+### Get a single category
+GET http://localhost:5000/api/categories/

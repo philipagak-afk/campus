@@ -23,6 +23,35 @@ const getCategories = async (req, res) => {
   }
 }
 
+
+// Get a single category by ID
+const getCategoryById = async (req, res) => {
+  try {
+    const category = await Category.findById(req.params.id)
+
+    if (!category || !category.isActive) {
+      return res.status(404).json({
+        success: false,
+        message: 'Category not found',
+      })
+    }
+
+    res.status(200).json({
+      success: true,
+      category,
+    })
+  } catch (error) {
+    console.error('Get category error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to retrieve category',
+    })
+  }
+}
+
+
 module.exports = {
   getCategories,
+  getCategoryById,
 }
