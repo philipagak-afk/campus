@@ -128,3 +128,7 @@ Authorization: Bearer ""
 
 ### Get all verified universities
 GET http://localhost:5000/api/universities
+
+
+### Get a single university
+GET http://localhost:5000/api/universities/6b1d81f9f7dd7a41e098a551
