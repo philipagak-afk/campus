@@ -8,6 +8,7 @@ const authRoutes = require('./src/routes/authRoutes')
 const productRoutes = require('./src/routes/productRoutes')
 const categoryRoutes = require('./src/routes/categoryRoutes')
 const universityRoutes = require('./src/routes/universityRoutes')
+const favouriteRoutes = require('./src/routes/favouriteRoutes')
 
 const app = express()
 
@@ -22,6 +23,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/products', productRoutes)
 app.use('/api/categories', categoryRoutes)
 app.use('/api/universities', universityRoutes)
+app.use('/api/favourites', favouriteRoutes)
 
 // Welcome route
 app.get('/', (req, res) => {
