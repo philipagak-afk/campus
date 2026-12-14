@@ -146,3 +146,140 @@ Authorization: Bearer ""
   "type": "university",
   "website": "https://www.ku.ac.ke"
 }
+
+
+### Update a university
+PUT http://localhost:5000/api/universities/6b1ee56810c78f1f15d48dba
+Content-Type: application/json
+Authorization: Bearer ""
+
+{
+  "name": "Kenyatta University",
+  "abbreviation": "KU",
+  "location": "Kahawa, Nairobi, Kenya",
+  "website": "https://www.ku.ac.ke"
+}
+
+
+### Deactivate a university
+DELETE http://localhost:5000/api/universities/6b1ee56810c78f1f15d48dba
+Authorization: Bearer ""
+
+
+### Add a product to favourites
+POST http://localhost:5000/api/favourites
+Content-Type: application/json
+Authorization: Bearer ""
+{
+  "productId": "6b204bad6d3374f5d79ee790"
+}
+
+
+### Get my favourites
+GET http://localhost:5000/api/favourites
+Authorization: Bearer ""
+### Remove a product from favourites
+DELETE http://localhost:5000/api/favourites/6b204bad6d3374f5d79ee790
+Authorization: Bearer ""
+
+
+### Register a second test user
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Test Buyer",
+  "email": "buyer@test.com",
+  "password": "Buyer123456",
+  "phone": "0712345678"
+}
+
+### Login as test buyer
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "buyer@test.com",
+  "password": "Buyer123456"
+}
+
+### Start a conversation with a seller
+POST http://localhost:5000/api/conversations
+Content-Type: application/json
+Authorization: Bearer ""
+
+{
+  "productId": "6b204bad6d3374f5d79ee790"
+}
+
+### Get my conversations
+GET http://localhost:5000/api/conversations
+Authorization: Bearer ""
+
+
+### Get a single conversation
+GET http://localhost:5000/api/conversations/6b20516a340103a1ebd2030a
+Authorization: Bearer ""
+
+
+### Send a message
+POST http://localhost:5000/api/conversations/6b20516a340103a1ebd2030a/messages
+Content-Type: application/json
+Authorization: Bearer ""
+
+{
+  "text": "Hello, is this product still available?"
+}
+
+
+### Get conversation messages
+GET http://localhost:5000/api/conversations/6b20516a340103a1ebd2030a/messages
+Authorization: Bearer ""
+
+### Login as seller
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "johndoe@example.com",
+  "password": "Campus123!"
+}
+
+
+### Mark messages as read
+PUT http://localhost:5000/api/conversations/6b20516a340103a1ebd2030a/read
+Authorization: Bearer ""
+
+### REVIEWS API
+
+### 1. Create a review
+POST http://localhost:5000/api/reviews
+Content-Type: application/json
+Authorization: Bearer ""
+
+{
+  "reviewedUser": "6b1c50bdf08fb094d84f2b24",
+  "product": "6b204bad6d3374f5d79ee790",
+  "rating": 5,
+  "comment": "Great seller. The transaction was smooth."
+}
+
+### 2. Get reviews for a user
+GET http://localhost:5000/api/reviews/user/SELLER_USER_ID
+
+### 3. Get a single review
+GET http://localhost:5000/api/reviews/REVIEW_ID
+
+### 4. Update a review
+PUT http://localhost:5000/api/reviews/REVIEW_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_BUYER_TOKEN
+
+{
+  "rating": 4,
+  "comment": "Updated review. Good experience overall."
+}
+
+### 5. Delete a review
+DELETE http://localhost:5000/api/reviews/REVIEW_ID
+Authorization: Bearer YOUR_BUYER_TOKEN
