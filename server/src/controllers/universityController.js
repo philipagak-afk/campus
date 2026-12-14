@@ -193,10 +193,56 @@ const updateUniversity = async (req, res) => {
 }
 
 
+// Deactivate a university (admin only)
+const deleteUniversity = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only administrators can deactivate universities',
+      })
+    }
+
+    const university = await University.findById(req.params.id)
+
+    if (!university) {
+      return res.status(404).json({
+        success: false,
+        message: 'University not found',
+      })
+    }
+
+    if (!university.isVerified) {
+      return res.status(400).json({
+        success: false,
+        message: 'University is already deactivated',
+      })
+    }
+
+    university.isVerified = false
+
+    await university.save()
+
+    res.status(200).json({
+      success: true,
+      message: 'University deactivated successfully',
+      university,
+    })
+  } catch (error) {
+    console.error('Deactivate university error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to deactivate university',
+    })
+  }
+}
+
 
 module.exports = {
   getUniversities,
   getUniversityById,
   createUniversity,
   updateUniversity,
+  deleteUniversity,
 }
