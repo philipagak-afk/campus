@@ -13,6 +13,7 @@ const conversationRoutes = require('./src/routes/conversationRoutes')
 const reviewRoutes = require('./src/routes/reviewRoutes')
 const reportRoutes = require('./src/routes/reportRoutes')
 const notificationRoutes = require('./src/routes/notificationRoutes')
+const uploadRoutes = require('./src/routes/uploadRoutes')
 
 const app = express()
 
@@ -32,6 +33,7 @@ app.use('/api/conversations', conversationRoutes)
 app.use('/api/reviews', reviewRoutes)
 app.use('/api/reports', reportRoutes)
 app.use('/api/notifications', notificationRoutes)
+app.use('/api/upload', uploadRoutes)
 
 // Welcome route
 app.get('/', (req, res) => {

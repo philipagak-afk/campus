@@ -389,3 +389,15 @@ GET http://localhost:5000/api/products?page=3&limit=2
 
 ### Combined product search, filtering, sorting and pagination
 GET http://localhost:5000/api/products?search=laptop&category=6b1d8070f7dd7a41e098a54d&minPrice=1000&maxPrice=50000&sort=price-asc&page=1&limit=5
+
+### Upload product images
+POST http://localhost:5000/api/upload/products
+Authorization: Bearer ""
+Content-Type: multipart/form-data; boundary=CampusConnectBoundary
+
+--CampusConnectBoundary
+Content-Disposition: form-data; name="images"; filename="c:\Users\hp\Downloads\product.png"
+Content-Type: image/jpeg
+
+< C:/Users/hp/OneDrive/Desktop/product.jpg
+--CampusConnectBoundary--
