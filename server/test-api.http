@@ -283,3 +283,42 @@ Authorization: Bearer YOUR_BUYER_TOKEN
 ### 5. Delete a review
 DELETE http://localhost:5000/api/reviews/REVIEW_ID
 Authorization: Bearer YOUR_BUYER_TOKEN
+
+
+
+### REPORTS API
+
+### 1. Create a report (Student)
+POST http://localhost:5000/api/reports
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjIwNGVkNDM0MDEwM2ExZWJkMjAzMDkiLCJpYXQiOjE3OTczMzUyMjEsImV4cCI6MTc5Nzk0MDAyMX0._eA2Y4KMuYiBJCYRS1aVWWS1THyoIHL5jb1hcQiXjJo
+
+{
+  "reportedUser": "6b1c50bdf08fb094d84f2b24",
+  "reportedProduct": "6b204bad6d3374f5d79ee790",
+  "reason": "fake-listing",
+  "description": "The product listing appears to contain misleading information."
+}
+
+### 2. Get my reports (Student)
+GET http://localhost:5000/api/reports/my
+Authorization: Bearer ""
+### 3. Get all reports (Admin)
+GET http://localhost:5000/api/reports
+Authorization: Bearer ""
+### 4. Get a single report (Admin)
+GET http://localhost:5000/api/reports/6b2129191c3407532fe08503
+Authorization: Bearer ""
+
+### 5. Update report status (Admin)
+PUT http://localhost:5000/api/reports/6b2129191c3407532fe08503
+Content-Type: application/json
+Authorization: Bearer ""
+{
+  "status": "reviewed",
+  "adminNote": "The report has been reviewed by the administration."
+}
+
+### 6. Delete a report (Admin)
+DELETE http://localhost:5000/api/reports/6b2129191c3407532fe08503
+Authorization: Bearer ""
