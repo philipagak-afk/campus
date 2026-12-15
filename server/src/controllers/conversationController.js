@@ -1,6 +1,7 @@
 const Conversation = require('../models/Conversation')
 const Message = require('../models/Message')
 const Product = require('../models/Product')
+const Notification = require('../models/Notification')
 
 
  // Start a conversation about a product
@@ -163,6 +164,19 @@ const sendMessage = async (req, res) => {
     conversation.lastMessageAt = new Date()
 
     await conversation.save()
+
+    const recipient = conversation.participants.find(
+  (participant) =>
+    participant.toString() !== req.user._id.toString()
+)
+
+await Notification.create({
+  recipient,
+  sender: req.user._id,
+  type: 'new-message',
+  message: 'You have received a new message.',
+  relatedConversation: conversation._id,
+})
 
     res.status(201).json({
       success: true,

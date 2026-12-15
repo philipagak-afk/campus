@@ -206,7 +206,7 @@ Content-Type: application/json
 ### Start a conversation with a seller
 POST http://localhost:5000/api/conversations
 Content-Type: application/json
-Authorization: Bearer ""
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjIwNGVkNDM0MDEwM2ExZWJkMjAzMDkiLCJpYXQiOjE3OTczMzc0MTQsImV4cCI6MTc5Nzk0MjIxNH0.i5-ONVSIylBlWiNpsma_WgWjwano642rywJJkuSK-Q8
 
 {
   "productId": "6b204bad6d3374f5d79ee790"
@@ -291,7 +291,7 @@ Authorization: Bearer YOUR_BUYER_TOKEN
 ### 1. Create a report (Student)
 POST http://localhost:5000/api/reports
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjIwNGVkNDM0MDEwM2ExZWJkMjAzMDkiLCJpYXQiOjE3OTczMzUyMjEsImV4cCI6MTc5Nzk0MDAyMX0._eA2Y4KMuYiBJCYRS1aVWWS1THyoIHL5jb1hcQiXjJo
+Authorization: Bearer ""
 
 {
   "reportedUser": "6b1c50bdf08fb094d84f2b24",
@@ -322,3 +322,37 @@ Authorization: Bearer ""
 ### 6. Delete a report (Admin)
 DELETE http://localhost:5000/api/reports/6b2129191c3407532fe08503
 Authorization: Bearer ""
+
+
+### NOTIFICATIONS API
+
+### 1. Get all my notifications
+GET http://localhost:5000/api/notifications
+Authorization: Bearer ""
+
+### 2. Get unread notifications
+GET http://localhost:5000/api/notifications/unread
+Authorization: Bearer ""
+### 3. Mark one notification as read
+PUT http://localhost:5000/api/notifications/NOTIFICATION_ID/read
+Authorization: Bearer ""
+
+### 4. Mark all notifications as read
+PUT http://localhost:5000/api/notifications/read-all
+Authorization: Bearer ""
+### 5. Delete one notification
+DELETE http://localhost:5000/api/notifications/NOTIFICATION_ID
+Authorization: Bearer ""
+
+### 6. Delete all notifications
+DELETE http://localhost:5000/api/notifications/delete-all
+Authorization: Bearer ""
+
+### Send a message to generate a notification
+POST http://localhost:5000/api/conversations/6b20516a340103a1ebd2030a/messages
+Content-Type: application/json
+Authorization: Bearer ""
+
+{
+  "text": "Testing CampusConnect notifications."
+}

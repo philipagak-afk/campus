@@ -1,6 +1,7 @@
 const Review = require('../models/Review')
 const User = require('../models/User')
 const Product = require('../models/Product')
+const Notification = require('../models/Notification')
 
 
  // Create a review
@@ -76,6 +77,18 @@ const createReview = async (req, res) => {
       rating,
       comment,
     })
+
+    try {
+  await Notification.create({
+    recipient: reviewedUser,
+    sender: req.user._id,
+    type: 'new-review',
+    message: 'You have received a new review.',
+    relatedProduct: product || null,
+  })
+} catch (notificationError) {
+  console.error('Review notification error:', notificationError)
+}
 
     res.status(201).json({
       success: true,

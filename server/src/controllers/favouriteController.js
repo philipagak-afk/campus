@@ -1,5 +1,6 @@
 const Favourite = require('../models/Favourite')
 const Product = require('../models/Product')
+const Notification = require('../models/Notification')
 
 
  // Add a product to favourites
@@ -39,6 +40,20 @@ const addFavourite = async (req, res) => {
       user: req.user._id,
       product: productId,
     })
+
+    if (product.seller.toString() !== req.user._id.toString()) {
+  try {
+    await Notification.create({
+      recipient: product.seller,
+      sender: req.user._id,
+      type: 'new-favourite',
+      message: 'Someone has added your product to their favourites.',
+      relatedProduct: product._id,
+    })
+  } catch (notificationError) {
+    console.error('Favourite notification error:', notificationError)
+  }
+}
 
     res.status(201).json({
       success: true,

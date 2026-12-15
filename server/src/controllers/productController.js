@@ -3,6 +3,8 @@ const Product = require('../models/Product')
 require('../models/Category')
 require('../models/User')
 require('../models/University')
+const Notification = require('../models/Notification')
+const Favourite = require('../models/Favourite')
 
 // Create a new product listing
 const createProduct = async (req, res) => {
@@ -117,6 +119,7 @@ const getProductById = async (req, res) => {
 
 
 // Update a product listing
+
 const updateProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id)
@@ -128,7 +131,6 @@ const updateProduct = async (req, res) => {
       })
     }
 
-    // Only the seller who created the listing can update it
     if (product.seller.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -144,6 +146,7 @@ const updateProduct = async (req, res) => {
       category,
       location,
       images,
+      status,
     } = req.body
 
     if (price !== undefined && (
@@ -158,6 +161,17 @@ const updateProduct = async (req, res) => {
       })
     }
 
+    const validStatuses = ['available', 'sold', 'hidden']
+
+    if (status !== undefined && !validStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid product status',
+      })
+    }
+
+    const wasAvailable = product.status === 'available'
+
     if (title !== undefined) product.title = title
     if (description !== undefined) product.description = description
     if (price !== undefined) product.price = Number(price)
@@ -165,8 +179,32 @@ const updateProduct = async (req, res) => {
     if (category !== undefined) product.category = category
     if (location !== undefined) product.location = location
     if (images !== undefined) product.images = images
+    if (status !== undefined) product.status = status
 
     await product.save()
+
+    if (wasAvailable && status === 'sold') {
+      try {
+        const favourites = await Favourite.find({
+          product: product._id,
+          user: { $ne: req.user._id },
+        })
+
+        const notifications = favourites.map((favourite) => ({
+          recipient: favourite.user,
+          sender: req.user._id,
+          type: 'listing-sold',
+          message: `The listing "${product.title}" has been marked as sold.`,
+          relatedProduct: product._id,
+        }))
+
+        if (notifications.length > 0) {
+          await Notification.insertMany(notifications)
+        }
+      } catch (notificationError) {
+        console.error('Sold notification error:', notificationError)
+      }
+    }
 
     res.status(200).json({
       success: true,
@@ -182,6 +220,7 @@ const updateProduct = async (req, res) => {
     })
   }
 }
+
 
 
 const deleteProduct = async (req, res) => {
