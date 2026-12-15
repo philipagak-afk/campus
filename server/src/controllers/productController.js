@@ -62,21 +62,82 @@ const createProduct = async (req, res) => {
 }
 
 
+
 const getProducts = async (req, res) => {
   try {
-    const products = await Product.find({
+    
+   const {
+  search,
+  category,
+  minPrice,
+  maxPrice,
+  sort,
+  page = 1,
+  limit = 10,
+} = req.query
+
+const currentPage = Math.max(1, parseInt(page, 10) || 1)
+const pageSize = Math.min(50, Math.max(1, parseInt(limit, 10) || 10))
+const skip = (currentPage - 1) * pageSize
+
+    const filter = {
       status: 'available',
-    })
-      .populate('seller', 'fullName email')
-      .populate('category', 'name')
-      .populate('university', 'name abbreviation')
-      .sort({ createdAt: -1 })
+    }
+
+    // Filter products by category
+if (category) {
+  filter.category = category
+}
+
+// Filter products by price range
+if (minPrice !== undefined || maxPrice !== undefined) {
+  filter.price = {}
+
+  if (minPrice !== undefined) {
+    filter.price.$gte = Number(minPrice)
+  }
+
+  if (maxPrice !== undefined) {
+    filter.price.$lte = Number(maxPrice)
+  }
+}
+
+    // Search product titles and descriptions
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+      ]
+    }
+
+    const totalProducts = await Product.countDocuments(filter)
+
+const products = await Product.find(filter)
+  .populate('seller', 'fullName email')
+  .populate('category', 'name')
+  .populate('university', 'name abbreviation')
+  .sort(
+    sort === 'price-asc'
+      ? { price: 1 }
+      : sort === 'price-desc'
+        ? { price: -1 }
+        : { createdAt: -1 }
+  )
+  .skip(skip)
+  .limit(pageSize)
+
+const totalPages = Math.ceil(totalProducts / pageSize)
 
     res.status(200).json({
-      success: true,
-      count: products.length,
-      products,
-    })
+  success: true,
+  count: products.length,
+  totalProducts,
+  currentPage,
+  totalPages,
+  pageSize,
+  products,
+})
+
   } catch (error) {
     console.error('Get products error:', error)
 

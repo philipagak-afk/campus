@@ -356,3 +356,36 @@ Authorization: Bearer ""
 {
   "text": "Testing CampusConnect notifications."
 }
+
+### Search products
+GET http://localhost:5000/api/products?search=laptop
+
+### Filter products by category
+GET http://localhost:5000/api/products?category=6b1d8070f7dd7a41e098a54d
+
+### Filter products by price range
+GET http://localhost:5000/api/products?minPrice=1000&maxPrice=5000
+
+### Filter products by minimum price
+GET http://localhost:5000/api/products?minPrice=3000
+
+### Sort products by lowest price
+GET http://localhost:5000/api/products?sort=price-asc
+
+### Sort products by highest price
+GET http://localhost:5000/api/products?sort=price-desc
+
+### Sort products by newest
+GET http://localhost:5000/api/products
+
+### Get products - Page 1
+GET http://localhost:5000/api/products?page=1&limit=2
+
+### Get products - Page 2
+GET http://localhost:5000/api/products?page=2&limit=2
+
+### Get products - Page 3
+GET http://localhost:5000/api/products?page=3&limit=2
+
+### Combined product search, filtering, sorting and pagination
+GET http://localhost:5000/api/products?search=laptop&category=6b1d8070f7dd7a41e098a54d&minPrice=1000&maxPrice=50000&sort=price-asc&page=1&limit=5
