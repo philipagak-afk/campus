@@ -7,6 +7,7 @@ const Notification = require('../models/Notification')
 const Favourite = require('../models/Favourite')
 
 // Create a new product listing
+
 const createProduct = async (req, res) => {
   try {
     const {
@@ -43,7 +44,7 @@ const createProduct = async (req, res) => {
       seller: req.user._id,
       university: university || req.user.university,
       location,
-      images,
+      images: Array.isArray(images) ? images : [],
     })
 
     res.status(201).json({
@@ -60,6 +61,7 @@ const createProduct = async (req, res) => {
     })
   }
 }
+
 
 
 

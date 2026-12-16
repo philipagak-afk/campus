@@ -29,10 +29,18 @@ const productSchema = new mongoose.Schema(
       required: true,
     },
 
-    images: {
-      type: [String],
-      default: [],
+    images: [
+  {
+    url: {
+      type: String,
+      required: true,
     },
+    publicId: {
+      type: String,
+      required: true,
+    },
+  },
+],
 
     category: {
       type: mongoose.Schema.Types.ObjectId,
