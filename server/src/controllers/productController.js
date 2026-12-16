@@ -234,7 +234,31 @@ const updateProduct = async (req, res) => {
       })
     }
 
+    // Validate the images array
+    if (images !== undefined) {
+      if (
+        !Array.isArray(images) ||
+        images.some(
+          (image) =>
+            !image ||
+            typeof image.url !== 'string' ||
+            typeof image.publicId !== 'string'
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please provide valid product images',
+        })
+      }
+    }
+
     const wasAvailable = product.status === 'available'
+
+    // Keep track of existing images
+    const oldImages = product.images.map((image) => ({
+      url: image.url,
+      publicId: image.publicId,
+    }))
 
     if (title !== undefined) product.title = title
     if (description !== undefined) product.description = description
@@ -245,8 +269,32 @@ const updateProduct = async (req, res) => {
     if (images !== undefined) product.images = images
     if (status !== undefined) product.status = status
 
+    // Save the updated product
     await product.save()
 
+    // Delete images that are no longer attached to the product
+    if (images !== undefined) {
+      const newPublicIds = new Set(
+        images.map((image) => image.publicId)
+      )
+
+      const removedImages = oldImages.filter(
+        (image) => !newPublicIds.has(image.publicId)
+      )
+
+      for (const image of removedImages) {
+        try {
+          await cloudinary.uploader.destroy(image.publicId)
+        } catch (error) {
+          console.error(
+            'Cloudinary image deletion error:',
+            error.message
+          )
+        }
+      }
+    }
+
+    // Create notifications when a product is marked as sold
     if (wasAvailable && status === 'sold') {
       try {
         const favourites = await Favourite.find({
@@ -284,6 +332,7 @@ const updateProduct = async (req, res) => {
     })
   }
 }
+
 
 
 

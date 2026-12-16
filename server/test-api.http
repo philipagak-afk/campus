@@ -77,16 +77,20 @@ GET http://localhost:5000/api/products/6b1d928c0e294fdf9d467b4d
  
 
 ### Update a product listing
-PUT http://localhost:5000/api/products/6b1d928c0e294fdf9d467b4d
+PUT http://localhost:5000/api/products/6b204bad6d3374f5d79ee790
 Content-Type: application/json
 Authorization: Bearer ""
-
-{
   "title": "HP EliteBook Laptop - Updated",
   "description": "HP EliteBook in excellent working condition, perfect for students.",
   "price": 28000,
   "condition": "like-new",
-  "location": "Nairobi, Kenya"
+  "location": "Nairobi, Kenya",
+  "images": [
+    {
+      "url": "https://res.cloudinary.com/f82vrtml/image/upload/v1797444501/campusconnect/products/uft7junaik2bzhlaaofa.png",
+      "publicId": "campusconnect/products/uft7junaik2bzhlaaofa"
+    }
+  ]
 }
 
 
@@ -400,6 +404,7 @@ GET http://localhost:5000/api/products?search=laptop&category=6b1d8070f7dd7a41e0
 ### Upload product images
 POST http://localhost:5000/api/upload/products
 Authorization: Bearer ""
+Content-Type: multipart/form-data; boundary=CampusConnectBoundary
 
 --CampusConnectBoundary
 Content-Disposition: form-data; name="images"; filename="product.png.png"
