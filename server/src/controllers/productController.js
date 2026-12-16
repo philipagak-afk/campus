@@ -5,6 +5,7 @@ require('../models/User')
 require('../models/University')
 const Notification = require('../models/Notification')
 const Favourite = require('../models/Favourite')
+const cloudinary = require('../config/cloudinary')
 
 // Create a new product listing
 
@@ -286,6 +287,7 @@ const updateProduct = async (req, res) => {
 
 
 
+
 const deleteProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id)
@@ -305,6 +307,18 @@ const deleteProduct = async (req, res) => {
       })
     }
 
+    // Delete product images from Cloudinary
+    for (const image of product.images) {
+      if (image.publicId) {
+        try {
+          await cloudinary.uploader.destroy(image.publicId)
+        } catch (error) {
+          console.error('Cloudinary image deletion error:', error.message)
+        }
+      }
+    }
+
+    // Delete product from MongoDB
     await product.deleteOne()
 
     res.status(200).json({
@@ -313,12 +327,14 @@ const deleteProduct = async (req, res) => {
     })
   } catch (error) {
     console.error('Delete product error:', error)
+
     res.status(500).json({
       success: false,
       message: 'Unable to delete product',
     })
   }
 }
+
 
 
 

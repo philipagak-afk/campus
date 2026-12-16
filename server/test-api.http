@@ -91,7 +91,7 @@ Authorization: Bearer ""
 
 
 ### Delete a product listing
-DELETE http://localhost:5000/api/products/6b1d928c0e294fdf9d467b4d
+DELETE http://localhost:5000/api/products/6b22cc4791f8ddafda843785
 Authorization: Bearer ""
 
 
