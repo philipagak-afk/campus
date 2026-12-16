@@ -1,9 +1,10 @@
 import { useAuth } from '../context/AuthContext'
 import { useState } from 'react'
 import api from '../services/api'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 function Login() {
       const { setUser } = useAuth()
+      const navigate = useNavigate()
       const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -32,6 +33,7 @@ function Login() {
 
 const userResponse = await api.get('/auth/me')
 setUser(userResponse.data.user)
+navigate('/dashboard')
     } catch (error) {
       setError(
         error.response?.data?.message || 'Login failed. Please try again.'
