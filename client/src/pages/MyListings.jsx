@@ -196,14 +196,13 @@ function MyListings() {
                     View
                   </Link>
 
-                  <button
-                    disabled
-                    className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-100 text-gray-400 rounded-lg text-sm font-semibold cursor-not-allowed"
-                    title="Editing will be added in the next step"
+                  <Link
+                    to={`/edit-product/${product._id}`}
+                    className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition"
                   >
                     <Pencil size={15} />
                     Edit
-                  </button>
+                  </Link>
 
                   <button
                     onClick={() => handleDelete(product._id)}
