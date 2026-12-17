@@ -10,10 +10,17 @@ const {
   deleteProduct,
 } = require('../controllers/productController')
 
+const {
+  getMyListings,
+} = require('../controllers/myListingsController')
+
 const { protect } = require('../middleware/authMiddleware')
 
 // Create a new product listing
 router.post('/', protect, createProduct)
+
+// Get all listings belonging to the logged-in user
+router.get('/my-listings', protect, getMyListings)
 
 // Get all available products
 router.get('/', getProducts)

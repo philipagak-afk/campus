@@ -6,6 +6,7 @@ import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Marketplace from './pages/Marketplace'
 import ProductDetails from './pages/ProductDetails'
+import MyListings from './pages/MyListings'
 
 import ProtectedRoute from './components/ProtectedRoute'
 import MainLayout from './layouts/MainLayout'
@@ -24,6 +25,7 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/products" element={<Marketplace />} />
             <Route path="/products/:id" element={<ProductDetails />} />
+            <Route path="/my-listings" element={<MyListings />} />
           </Route>
         </Route>
 
