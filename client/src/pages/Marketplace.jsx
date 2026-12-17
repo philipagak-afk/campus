@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import api from '../services/api'
 
@@ -35,7 +36,6 @@ function Marketplace() {
 
   const [activeBanner, setActiveBanner] = useState(0)
 
-  // Fetch Products
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -51,7 +51,6 @@ function Marketplace() {
     fetchProducts()
   }, [])
 
-  // Fetch Categories
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -65,7 +64,6 @@ function Marketplace() {
     fetchCategories()
   }, [])
 
-  // Automatic Banner Movement
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveBanner((current) => (current + 1) % banners.length)
@@ -86,7 +84,6 @@ function Marketplace() {
 
   const currentBanner = banners[activeBanner]
 
-  // Filter Products
   const filteredProducts = products.filter((product) => {
     const matchesCategory =
       !selectedCategory ||
@@ -100,7 +97,6 @@ function Marketplace() {
     return matchesCategory && matchesSearch
   })
 
-  // Clear Search and Category Filters
   const clearFilters = () => {
     setSearchTerm('')
     setSelectedCategory('')
@@ -156,7 +152,6 @@ function Marketplace() {
           </button>
         </div>
 
-        {/* Previous Button */}
         <button
           onClick={previousBanner}
           aria-label="Previous banner"
@@ -165,7 +160,6 @@ function Marketplace() {
           <ChevronLeft size={22} />
         </button>
 
-        {/* Next Button */}
         <button
           onClick={nextBanner}
           aria-label="Next banner"
@@ -174,7 +168,6 @@ function Marketplace() {
           <ChevronRight size={22} />
         </button>
 
-        {/* Carousel Indicators */}
         <div className="flex justify-center gap-2 mt-8">
           {banners.map((banner, index) => (
             <button
@@ -280,9 +273,10 @@ function Marketplace() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
             {filteredProducts.slice(0, 8).map((product) => (
-              <div
+              <Link
                 key={product._id}
-                className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+                to={`/products/${product._id}`}
+                className="block bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
               >
                 <div className="h-40 bg-gray-100 overflow-hidden">
                   {product.images?.length > 0 ? (
@@ -318,7 +312,7 @@ function Marketplace() {
                     {product.category?.name || 'Other'}
                   </p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
