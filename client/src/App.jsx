@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard'
 import Marketplace from './pages/Marketplace'
 import ProductDetails from './pages/ProductDetails'
 import MyListings from './pages/MyListings'
+import AddProduct from './pages/AddProduct'
 import EditProduct from './pages/EditProduct'
 
 import ProtectedRoute from './components/ProtectedRoute'
@@ -27,10 +28,10 @@ function App() {
             <Route path="/products" element={<Marketplace />} />
             <Route path="/products/:id" element={<ProductDetails />} />
             <Route path="/my-listings" element={<MyListings />} />
+            <Route path="/add-product" element={<AddProduct />} />
             <Route path="/edit-product/:id" element={<EditProduct />} />
           </Route>
         </Route>
-
       </Routes>
     </BrowserRouter>
   )

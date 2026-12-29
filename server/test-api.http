@@ -1,3 +1,4 @@
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6Ik
 
 ### Register a new user
 POST http://localhost:5000/api/auth/register
@@ -24,7 +25,7 @@ Content-Type: application/json
 
 ### Get currently logged-in user
 GET http://localhost:5000/api/auth/me
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjNTBiZGYwOGZiMDk0ZDg0ZjJiMjQiLCJpYXQiOjE3OTcwMTgyMTEsImV4cCI6MTc5NzYyMzAxMX0.UGwqNn8typ06WEBaU-Q7qG0JsbeNi2hSeXipwA7EhEU
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjNTBiZGYwOGZiMDk0ZDg0ZjJiMjQiLCJpYXQiOjE3OTg1NjExNzgsImV4cCI6MTc5OTE2NTk3OH0.MEwJdefBtNHbo8Sa99sul1QqRSlijC2trFQdTdRETr0
 
 
 ### Update user profile
@@ -412,3 +413,17 @@ Content-Type: image/png
 
 < C:\Users\hp\Downloads\product.png.png
 --CampusConnectBoundary--
+
+### Create Furniture category
+POST http://localhost:5000/api/categories
+Content-Type: application/json
+Authorization: Bearer {{eyJhbGciOiJIUzI1NiIsInR5cCI6Ikp}}
+
+{
+  "name": "Furniture",
+  "description": "Desks, chairs, beds, tables and other furniture for students"
+}
+
+### Verify admin authentication
+GET http://localhost:5000/api/auth/me
+Authorization: Bearer {{eyJhbGciOiJIUzI1NiIsInR5cCI6Ik}}
