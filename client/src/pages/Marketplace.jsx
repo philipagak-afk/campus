@@ -9,6 +9,7 @@ import {
   ShoppingBag,
   SlidersHorizontal,
   Package,
+  Heart,
 } from 'lucide-react'
 import api from '../services/api'
 
@@ -47,6 +48,10 @@ function Marketplace() {
 
   const [activeBanner, setActiveBanner] = useState(0)
 
+  const [favouriteIds, setFavouriteIds] = useState([])
+  const [favouritesLoading, setFavouritesLoading] = useState(true)
+  const [updatingFavourite, setUpdatingFavourite] = useState([])
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -73,6 +78,26 @@ function Marketplace() {
     }
 
     fetchCategories()
+  }, [])
+
+  useEffect(() => {
+    const fetchFavourites = async () => {
+      try {
+        const response = await api.get('/favourites')
+
+        const ids = (response.data.favourites || [])
+          .filter((favourite) => favourite.product)
+          .map((favourite) => favourite.product._id)
+
+        setFavouriteIds(ids)
+      } catch (error) {
+        console.error('Unable to load favourites:', error)
+      } finally {
+        setFavouritesLoading(false)
+      }
+    }
+
+    fetchFavourites()
   }, [])
 
   useEffect(() => {
@@ -111,6 +136,40 @@ function Marketplace() {
   const clearFilters = () => {
     setSearchTerm('')
     setSelectedCategory('')
+  }
+
+  const handleToggleFavourite = async (e, productId) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (updatingFavourite.includes(productId)) return
+
+    setUpdatingFavourite((current) => [...current, productId])
+
+    const isFavourite = favouriteIds.includes(productId)
+
+    try {
+      if (isFavourite) {
+        await api.delete(`/favourites/${productId}`)
+
+        setFavouriteIds((current) =>
+          current.filter((id) => id !== productId)
+        )
+      } else {
+        await api.post('/favourites', { productId })
+
+        setFavouriteIds((current) => [...current, productId])
+      }
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+        'Unable to update favourites. Please try again.'
+      )
+    } finally {
+      setUpdatingFavourite((current) =>
+        current.filter((id) => id !== productId)
+      )
+    }
   }
 
   return (
@@ -196,11 +255,9 @@ function Marketplace() {
           )}
         </div>
 
-        {/* Decorative Background */}
         <div className="absolute -right-20 -top-24 w-80 h-80 rounded-full bg-white/10" />
         <div className="absolute right-20 -bottom-40 w-80 h-80 rounded-full border-[40px] border-white/5" />
 
-        {/* Carousel Controls */}
         <button
           onClick={previousBanner}
           aria-label="Previous banner"
@@ -217,7 +274,6 @@ function Marketplace() {
           <ChevronRight size={22} />
         </button>
 
-        {/* Carousel Indicators */}
         <div className="relative z-10 flex justify-center gap-2 mt-8">
           {banners.map((banner, index) => (
             <button
@@ -241,6 +297,7 @@ function Marketplace() {
             <h2 className="text-xl font-bold text-[#172554]">
               Browse Categories
             </h2>
+
             <p className="text-sm text-slate-500 mt-1">
               Find products by category.
             </p>
@@ -329,56 +386,89 @@ function Marketplace() {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-            {filteredProducts.slice(0, 8).map((product) => (
-              <Link
-                key={product._id}
-                to={`/products/${product._id}`}
-                className="group block bg-white border border-indigo-100 rounded-2xl overflow-hidden hover:shadow-xl hover:shadow-indigo-900/5 hover:-translate-y-1 transition-all duration-300"
-              >
-                <div className="h-40 sm:h-48 bg-indigo-50 overflow-hidden relative">
-                  {product.images?.length > 0 ? (
-                    <img
-                      src={product.images[0].url}
-                      alt={product.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-indigo-300 gap-2">
-                      <Package size={32} strokeWidth={1.5} />
-                      <span className="text-xs">No image available</span>
+            {filteredProducts.slice(0, 8).map((product) => {
+              const isFavourite = favouriteIds.includes(product._id)
+              const isUpdating = updatingFavourite.includes(product._id)
+
+              return (
+                <div
+                  key={product._id}
+                  className="group relative bg-white border border-indigo-100 rounded-2xl overflow-hidden hover:shadow-xl hover:shadow-indigo-900/5 hover:-translate-y-1 transition-all duration-300"
+                >
+                  <Link
+                    to={`/products/${product._id}`}
+                    className="block"
+                  >
+                    <div className="h-40 sm:h-48 bg-indigo-50 overflow-hidden relative">
+                      {product.images?.length > 0 ? (
+                        <img
+                          src={product.images[0].url}
+                          alt={product.title}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-indigo-300 gap-2">
+                          <Package size={32} strokeWidth={1.5} />
+                          <span className="text-xs">No image available</span>
+                        </div>
+                      )}
+
+                      <div className="absolute top-3 left-3 bg-white/95 text-indigo-700 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                        {product.category?.name || 'Other'}
+                      </div>
                     </div>
-                  )}
 
-                  <div className="absolute top-3 left-3 bg-white/95 text-indigo-700 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm">
-                    {product.category?.name || 'Other'}
-                  </div>
+                    <div className="p-4">
+                      <h3 className="font-semibold text-[#172554] truncate group-hover:text-indigo-600 transition">
+                        {product.title}
+                      </h3>
+
+                      <p className="text-lg font-bold text-indigo-700 mt-2">
+                        KSh {Number(product.price).toLocaleString('en-KE')}
+                      </p>
+
+                      <p className="text-xs text-slate-500 mt-2 truncate">
+                        {product.university?.abbreviation ||
+                          product.university?.name ||
+                          product.location ||
+                          'Campus marketplace'}
+                      </p>
+
+                      <div className="border-t border-slate-100 mt-4 pt-3 flex items-center justify-between">
+                        <span className="text-xs text-slate-400">
+                          View details
+                        </span>
+                        <ArrowRight size={16} className="text-indigo-500 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </div>
+                  </Link>
+
+                  {/* Favourite Button */}
+                  <button
+                    type="button"
+                    onClick={(e) => handleToggleFavourite(e, product._id)}
+                    disabled={isUpdating || favouritesLoading}
+                    aria-label={
+                      isFavourite
+                        ? 'Remove from favourites'
+                        : 'Add to favourites'
+                    }
+                    title={
+                      isFavourite
+                        ? 'Remove from favourites'
+                        : 'Add to favourites'
+                    }
+                    className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-white/95 shadow-md flex items-center justify-center text-slate-500 hover:text-red-500 transition disabled:opacity-50"
+                  >
+                    <Heart
+                      size={19}
+                      fill={isFavourite ? 'currentColor' : 'none'}
+                      className={isFavourite ? 'text-red-500' : ''}
+                    />
+                  </button>
                 </div>
-
-                <div className="p-4">
-                  <h3 className="font-semibold text-[#172554] truncate group-hover:text-indigo-600 transition">
-                    {product.title}
-                  </h3>
-
-                  <p className="text-lg font-bold text-indigo-700 mt-2">
-                    KSh {Number(product.price).toLocaleString('en-KE')}
-                  </p>
-
-                  <p className="text-xs text-slate-500 mt-2 truncate">
-                    {product.university?.abbreviation ||
-                      product.university?.name ||
-                      product.location ||
-                      'Campus marketplace'}
-                  </p>
-
-                  <div className="border-t border-slate-100 mt-4 pt-3 flex items-center justify-between">
-                    <span className="text-xs text-slate-400">
-                      View details
-                    </span>
-                    <ArrowRight size={16} className="text-indigo-500 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </Link>
-            ))}
+              )
+            })}
           </div>
         )}
 
