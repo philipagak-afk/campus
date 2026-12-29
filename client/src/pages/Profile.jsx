@@ -1,5 +1,12 @@
 
 import { useEffect, useState } from 'react'
+import {
+  UserRound,
+  Phone,
+  GraduationCap,
+  Save,
+  CheckCircle2,
+} from 'lucide-react'
 import api from '../services/api'
 
 function Profile() {
@@ -47,6 +54,9 @@ function Profile() {
       ...formData,
       [e.target.name]: e.target.value,
     })
+
+    setError('')
+    setSuccess('')
   }
 
   const handleSubmit = async (e) => {
@@ -76,57 +86,130 @@ function Profile() {
   }
 
   if (loading) {
-    return <p className="text-gray-500">Loading your profile...</p>
+    return (
+      <div className="py-20 flex flex-col items-center justify-center gap-3">
+        <div className="w-9 h-9 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin" />
+        <p className="text-sm text-slate-500">
+          Loading your profile...
+        </p>
+      </div>
+    )
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">My Profile</h1>
-        <p className="text-sm text-gray-500 mt-2">
-          Manage your personal and university information.
-        </p>
+    <div className="max-w-4xl mx-auto space-y-7">
+
+      {/* Page Heading */}
+      <div>
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-2xl flex items-center justify-center">
+            <UserRound size={25} />
+          </div>
+
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold text-[#172554]">
+              My Profile
+            </h1>
+
+            <p className="text-sm text-slate-500 mt-1">
+              Manage your personal and university information.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-xl p-6">
-        <form onSubmit={handleSubmit} className="space-y-5">
+      {/* Profile Banner */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#172554] to-indigo-700 rounded-2xl p-6 sm:p-8 text-white">
+        <div className="relative z-10 flex items-center gap-4">
+          <div className="w-16 h-16 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center">
+            <UserRound size={32} />
+          </div>
+
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Full name
+            <p className="text-indigo-200 text-sm font-medium">
+              Your CampusConnect Account
+            </p>
+
+            <h2 className="text-xl sm:text-2xl font-bold mt-1">
+              {formData.fullName || 'Your Profile'}
+            </h2>
+
+            <p className="text-sm text-indigo-100 mt-1">
+              Keep your information up to date.
+            </p>
+          </div>
+        </div>
+
+        <div className="absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/5" />
+        <div className="absolute -right-4 -bottom-24 w-48 h-48 rounded-full bg-white/5" />
+      </div>
+
+      {/* Profile Form */}
+      <div className="bg-white border border-indigo-100 rounded-2xl p-5 sm:p-8 shadow-sm">
+        <div className="border-b border-slate-100 pb-5 mb-6">
+          <h2 className="text-lg font-bold text-[#172554]">
+            Personal Information
+          </h2>
+
+          <p className="text-sm text-slate-500 mt-1">
+            Update the details associated with your account.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+
+          {/* Full Name */}
+          <div>
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#172554] mb-2">
+              <UserRound size={16} className="text-indigo-600" />
+              Full Name
             </label>
+
             <input
               type="text"
               name="fullName"
               value={formData.fullName}
               onChange={handleChange}
               required
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Enter your full name"
+              className="w-full border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-[#172554] placeholder:text-slate-400"
             />
           </div>
 
+          {/* Phone Number */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Phone number
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#172554] mb-2">
+              <Phone size={16} className="text-indigo-600" />
+              Phone Number
             </label>
+
             <input
               type="tel"
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Enter your phone number"
+              className="w-full border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-[#172554] placeholder:text-slate-400"
             />
+
+            <p className="text-xs text-slate-400 mt-2">
+              Buyers can use your contact information when communicating about your listings.
+            </p>
           </div>
 
+          {/* University */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#172554] mb-2">
+              <GraduationCap size={17} className="text-indigo-600" />
               University
             </label>
+
             <select
               name="university"
               value={formData.university}
               onChange={handleChange}
               required
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-[#172554]"
             >
               <option value="">Select your university</option>
 
@@ -141,25 +224,33 @@ function Profile() {
             </select>
           </div>
 
+          {/* Error */}
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+            <div className="flex items-start gap-2 text-sm text-red-600 bg-red-50 border border-red-200 p-4 rounded-xl">
               {error}
-            </p>
+            </div>
           )}
 
+          {/* Success */}
           {success && (
-            <p className="text-sm text-green-600 bg-green-50 p-3 rounded-lg">
+            <div className="flex items-center gap-2 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+              <CheckCircle2 size={18} />
               {success}
-            </p>
+            </div>
           )}
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-60"
-          >
-            {saving ? 'Saving...' : 'Save Changes'}
-          </button>
+          {/* Save Button */}
+          <div className="pt-5 border-t border-slate-100">
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-indigo-600 text-white px-7 py-3.5 rounded-xl font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-200 disabled:opacity-50"
+            >
+              <Save size={18} />
+              {saving ? 'Saving Changes...' : 'Save Changes'}
+            </button>
+          </div>
+
         </form>
       </div>
     </div>

@@ -13,6 +13,7 @@ import Profile from './pages/Profile'
 
 import ProtectedRoute from './components/ProtectedRoute'
 import MainLayout from './layouts/MainLayout'
+import Favourites from './pages/Favourites'
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
             <Route path="/add-product" element={<AddProduct />} />
             <Route path="/edit-product/:id" element={<EditProduct />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/favourites" element={<Favourites />} />
           </Route>
         </Route>
       </Routes>
