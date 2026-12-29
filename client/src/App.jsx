@@ -14,6 +14,7 @@ import Profile from './pages/Profile'
 import ProtectedRoute from './components/ProtectedRoute'
 import MainLayout from './layouts/MainLayout'
 import Favourites from './pages/Favourites'
+import Messages from './pages/Messages'
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
             <Route path="/edit-product/:id" element={<EditProduct />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/favourites" element={<Favourites />} />
+            <Route path="/messages" element={<Messages />} />
           </Route>
         </Route>
       </Routes>
