@@ -1,18 +1,25 @@
 
 const User = require('../models/User')
+const University = require('../models/University')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 
 // Register a new user
 const registerUser = async (req, res) => {
   try {
-    const { fullName, email, password, phone } = req.body
+    const {
+      fullName,
+      email,
+      password,
+      phone,
+      university,
+    } = req.body
 
     // Check required fields
-    if (!fullName || !email || !password) {
+    if (!fullName || !email || !password || !university) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide your name, email and password',
+        message: 'Please provide your name, email, password and university',
       })
     }
 
@@ -21,6 +28,16 @@ const registerUser = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Password must be at least 8 characters long',
+      })
+    }
+
+    // Check whether the selected university exists
+    const universityExists = await University.findById(university)
+
+    if (!universityExists) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a valid university',
       })
     }
 
@@ -39,12 +56,13 @@ const registerUser = async (req, res) => {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 12)
 
-    // Create user
+    // Create user with university
     const user = await User.create({
       fullName,
       email,
       password: hashedPassword,
       phone,
+      university,
     })
 
     // Generate JWT
@@ -64,6 +82,7 @@ const registerUser = async (req, res) => {
         fullName: user.fullName,
         email: user.email,
         phone: user.phone,
+        university: user.university,
         role: user.role,
       },
     })
@@ -140,6 +159,7 @@ const loginUser = async (req, res) => {
         fullName: user.fullName,
         email: user.email,
         phone: user.phone,
+        university: user.university,
         role: user.role,
       },
     })
@@ -152,7 +172,6 @@ const loginUser = async (req, res) => {
     })
   }
 }
-
 
 // Get currently logged-in user
 const getMe = async (req, res) => {
@@ -179,7 +198,6 @@ const getMe = async (req, res) => {
   }
 }
 
-
 // Update user profile
 const updateProfile = async (req, res) => {
   try {
@@ -197,7 +215,19 @@ const updateProfile = async (req, res) => {
     // Update allowed profile fields
     if (fullName !== undefined) user.fullName = fullName
     if (phone !== undefined) user.phone = phone
-    if (university !== undefined) user.university = university
+    if (university !== undefined) {
+      const universityExists = await University.findById(university)
+
+      if (!universityExists) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please select a valid university',
+        })
+      }
+
+      user.university = university
+    }
+
     if (profilePicture !== undefined) {
       user.profilePicture = profilePicture
     }
@@ -226,8 +256,6 @@ const updateProfile = async (req, res) => {
     })
   }
 }
-
-
 
 module.exports = {
   registerUser,

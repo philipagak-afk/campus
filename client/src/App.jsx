@@ -9,6 +9,7 @@ import ProductDetails from './pages/ProductDetails'
 import MyListings from './pages/MyListings'
 import AddProduct from './pages/AddProduct'
 import EditProduct from './pages/EditProduct'
+import Profile from './pages/Profile'
 
 import ProtectedRoute from './components/ProtectedRoute'
 import MainLayout from './layouts/MainLayout'
@@ -30,6 +31,7 @@ function App() {
             <Route path="/my-listings" element={<MyListings />} />
             <Route path="/add-product" element={<AddProduct />} />
             <Route path="/edit-product/:id" element={<EditProduct />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
         </Route>
       </Routes>
