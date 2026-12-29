@@ -15,6 +15,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import MainLayout from './layouts/MainLayout'
 import Favourites from './pages/Favourites'
 import Messages from './pages/Messages'
+import Notifications from './pages/Notifications'
 
 function App() {
   return (
@@ -36,6 +37,7 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/favourites" element={<Favourites />} />
             <Route path="/messages" element={<Messages />} />
+            <Route path="/notifications" element={<Notifications />} />
           </Route>
         </Route>
       </Routes>
