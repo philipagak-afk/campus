@@ -14,6 +14,7 @@ import {
   GraduationCap,
   ShieldCheck,
   Users,
+  Tags,
 } from 'lucide-react'
 
 function MainLayout() {
@@ -34,6 +35,7 @@ function MainLayout() {
     { name: 'Admin Dashboard', path: '/admin', icon: ShieldCheck },
     { name: 'User Management', path: '/admin/users', icon: Users },
     { name: 'Product Management', path: '/admin/products', icon: Package },
+    { name: 'Category Management', path: '/admin/categories', icon: Tags },
   ]
 
   const mobileNavigation = [
@@ -50,7 +52,6 @@ function MainLayout() {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-64 bg-[#172554] text-white flex-col shrink-0 shadow-xl">
 
-        {/* Brand */}
         <div className="px-6 py-7 border-b border-white/10">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-indigo-500 flex items-center justify-center shadow-lg">
@@ -68,7 +69,6 @@ function MainLayout() {
           </div>
         </div>
 
-        {/* Main Navigation */}
         <div className="px-5 pt-7 pb-3">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300">
             Main Menu
@@ -164,7 +164,6 @@ function MainLayout() {
       {/* Main Area */}
       <div className="flex-1 min-w-0 flex flex-col">
 
-        {/* Header */}
         <header className="bg-white/90 backdrop-blur-md border-b border-indigo-100 px-4 md:px-8 py-4 flex items-center justify-between gap-3 sticky top-0 z-40">
 
           <div>
@@ -183,7 +182,6 @@ function MainLayout() {
               {user?.role === 'admin' ? 'Administrator' : 'Student Marketplace'}
             </div>
 
-            {/* Mobile Logout */}
             <button
               onClick={logout}
               className="md:hidden flex items-center gap-2 text-sm font-medium text-red-600"
@@ -195,7 +193,6 @@ function MainLayout() {
 
         </header>
 
-        {/* Page Content */}
         <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8">
           <Outlet />
         </main>
@@ -215,9 +212,7 @@ function MainLayout() {
                 to={item.path}
                 className={({ isActive }) =>
                   `flex flex-col items-center justify-center flex-1 gap-1 py-2 text-[10px] font-medium transition ${
-                    isActive
-                      ? 'text-white'
-                      : 'text-blue-200'
+                    isActive ? 'text-white' : 'text-blue-200'
                   }`
                 }
               >
