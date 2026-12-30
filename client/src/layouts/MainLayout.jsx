@@ -12,7 +12,8 @@ import {
   UserRound,
   LogOut,
   GraduationCap,
-  Menu,
+  ShieldCheck,
+  Users,
 } from 'lucide-react'
 
 function MainLayout() {
@@ -27,6 +28,11 @@ function MainLayout() {
     { name: 'Messages', path: '/messages', icon: MessageSquare },
     { name: 'Notifications', path: '/notifications', icon: Bell },
     { name: 'My Profile', path: '/profile', icon: UserRound },
+  ]
+
+  const adminNavigation = [
+    { name: 'Admin Dashboard', path: '/admin', icon: ShieldCheck },
+    { name: 'User Management', path: '/admin/users', icon: Users },
   ]
 
   const mobileNavigation = [
@@ -61,14 +67,14 @@ function MainLayout() {
           </div>
         </div>
 
-        {/* Navigation */}
+        {/* Main Navigation */}
         <div className="px-5 pt-7 pb-3">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300">
             Main Menu
           </p>
         </div>
 
-        <nav className="flex-1 px-3 space-y-1.5">
+        <nav className="px-3 space-y-1.5">
           {navigation.map((item) => {
             const Icon = item.icon
 
@@ -91,8 +97,43 @@ function MainLayout() {
           })}
         </nav>
 
+        {/* Admin Navigation */}
+        {user?.role === 'admin' && (
+          <>
+            <div className="px-5 pt-7 pb-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300">
+                Administration
+              </p>
+            </div>
+
+            <nav className="px-3 space-y-1.5">
+              {adminNavigation.map((item) => {
+                const Icon = item.icon
+
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === '/admin'}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+                        isActive
+                          ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-950/30'
+                          : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                      }`
+                    }
+                  >
+                    <Icon size={19} strokeWidth={1.9} />
+                    <span>{item.name}</span>
+                  </NavLink>
+                )
+              })}
+            </nav>
+          </>
+        )}
+
         {/* User Section */}
-        <div className="p-4 border-t border-white/10">
+        <div className="mt-auto p-4 border-t border-white/10">
           <div className="flex items-center gap-3 bg-white/10 rounded-xl p-3">
             <div className="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-sm font-bold shrink-0">
               {user?.fullName?.charAt(0)?.toUpperCase() || 'S'}
@@ -138,7 +179,7 @@ function MainLayout() {
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 bg-indigo-50 text-indigo-700 px-4 py-2 rounded-full text-xs font-semibold">
               <GraduationCap size={16} />
-              Student Marketplace
+              {user?.role === 'admin' ? 'Administrator' : 'Student Marketplace'}
             </div>
 
             {/* Mobile Logout */}
@@ -182,7 +223,7 @@ function MainLayout() {
                 <Icon size={20} strokeWidth={2} />
                 <span>{item.name}</span>
               </NavLink>
-            )
+          )
           })}
         </div>
 

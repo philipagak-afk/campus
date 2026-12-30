@@ -21,36 +21,36 @@ function AdminDashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        setLoading(true)
-        setError('')
+  const fetchStats = async () => {
+    try {
+      setLoading(true)
+      setError('')
 
-        const [usersRes, productsRes, categoriesRes, reportsRes] =
-          await Promise.all([
-            api.get('/admin/users'),
-            api.get('/admin/products'),
-            api.get('/categories'),
-            api.get('/reports'),
-          ])
+      const [usersRes, productsRes, categoriesRes, reportsRes] =
+        await Promise.all([
+          api.get('/users'),
+          api.get('/products?limit=1'),
+          api.get('/categories'),
+          api.get('/reports'),
+        ])
 
-        setStats({
-          users: usersRes.data.users?.length || 0,
-          products: productsRes.data.products?.length || 0,
-          categories: categoriesRes.data.categories?.length || 0,
-          reports: reportsRes.data.reports?.length || 0,
-        })
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-          'Unable to load admin dashboard statistics.'
-        )
-      } finally {
-        setLoading(false)
-      }
+      setStats({
+        users: usersRes.data.count || 0,
+        products: productsRes.data.totalProducts || 0,
+        categories: categoriesRes.data.count || 0,
+        reports: reportsRes.data.count || 0,
+      })
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to load admin dashboard statistics.'
+      )
+    } finally {
+      setLoading(false)
     }
+  }
 
+  useEffect(() => {
     fetchStats()
   }, [])
 
@@ -61,7 +61,7 @@ function AdminDashboard() {
       icon: Users,
     },
     {
-      title: 'Total Products',
+      title: 'Available Products',
       value: stats.products,
       icon: Package,
     },
@@ -136,17 +136,17 @@ function AdminDashboard() {
         </div>
 
         <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100">
-          Your administration dashboard will provide a central place
-          to monitor users, listings, categories and reports as the
-          marketplace grows.
+          Manage your marketplace, monitor activity and keep track
+          of registered users and product listings.
         </p>
 
         <button
-          onClick={() => window.location.reload()}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50"
+          onClick={fetchStats}
+          disabled={loading}
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 disabled:opacity-60"
         >
           <RefreshCw size={16} />
-          Refresh Dashboard
+          {loading ? 'Refreshing...' : 'Refresh Dashboard'}
         </button>
       </div>
     </div>

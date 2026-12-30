@@ -1,6 +1,5 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
@@ -10,19 +9,20 @@ import MyListings from './pages/MyListings'
 import AddProduct from './pages/AddProduct'
 import EditProduct from './pages/EditProduct'
 import Profile from './pages/Profile'
-
-import ProtectedRoute from './components/ProtectedRoute'
-import MainLayout from './layouts/MainLayout'
 import Favourites from './pages/Favourites'
 import Messages from './pages/Messages'
 import Notifications from './pages/Notifications'
+import AdminDashboard from './pages/AdminDashboard'
+import AdminUsers from './pages/AdminUsers'
+import ProtectedRoute from './components/ProtectedRoute'
+import AdminRoute from './components/AdminRoute'
+import MainLayout from './layouts/MainLayout'
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
-
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
@@ -38,6 +38,24 @@ function App() {
             <Route path="/favourites" element={<Favourites />} />
             <Route path="/messages" element={<Messages />} />
             <Route path="/notifications" element={<Notifications />} />
+
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminDashboard />
+                </AdminRoute>
+              }
+            />
+
+            <Route
+              path="/admin/users"
+              element={
+                <AdminRoute>
+                  <AdminUsers />
+                </AdminRoute>
+              }
+            />
           </Route>
         </Route>
       </Routes>
