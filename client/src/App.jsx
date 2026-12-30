@@ -18,6 +18,7 @@ import AdminDashboard from './pages/AdminDashboard'
 import AdminUsers from './pages/AdminUsers'
 import AdminProducts from './pages/AdminProducts'
 import AdminCategories from './pages/AdminCategories'
+import AdminReports from './pages/AdminReports'
 
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
@@ -83,6 +84,15 @@ function App() {
                 </AdminRoute>
               }
             />
+
+            <Route
+             path="/admin/reports"
+             element={
+               <AdminRoute>
+                  <AdminReports />
+               </AdminRoute>
+             }
+           />
 
           </Route>
         </Route>

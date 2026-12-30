@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Users,
   Tags,
+  Flag,
 } from 'lucide-react'
 
 function MainLayout() {
@@ -36,6 +37,7 @@ function MainLayout() {
     { name: 'User Management', path: '/admin/users', icon: Users },
     { name: 'Product Management', path: '/admin/products', icon: Package },
     { name: 'Category Management', path: '/admin/categories', icon: Tags },
+    { name: 'Report Management', path: '/admin/reports', icon: Flag },
   ]
 
   const mobileNavigation = [
