@@ -33,6 +33,7 @@ function MainLayout() {
   const adminNavigation = [
     { name: 'Admin Dashboard', path: '/admin', icon: ShieldCheck },
     { name: 'User Management', path: '/admin/users', icon: Users },
+    { name: 'Product Management', path: '/admin/products', icon: Package },
   ]
 
   const mobileNavigation = [
@@ -223,7 +224,7 @@ function MainLayout() {
                 <Icon size={20} strokeWidth={2} />
                 <span>{item.name}</span>
               </NavLink>
-          )
+            )
           })}
         </div>
 

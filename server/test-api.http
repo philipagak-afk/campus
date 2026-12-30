@@ -430,4 +430,8 @@ Authorization: Bearer {{eyJhbGciOiJIUzI1NiIsInR5cCI6Ik}}
 
 ### Get all users (Admin only)
 GET http://localhost:5000/api/users
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YjFjNTBiZGYwOGZiMDk0ZDg0ZjJiMjQiLCJpYXQiOjE3OTg2NTk5NjUsImV4cCI6MTc5OTI2NDc2NX0.p-5uFWoP0UpI5RE-zeEBH2Y5RhYMIiM1dQFmPNdnfXo
+Authorization: Bearer ""
+
+### Get all products (Admin only)
+GET http://localhost:5000/api/products/admin/all
+Authorization: Bearer ""

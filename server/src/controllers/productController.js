@@ -8,7 +8,6 @@ const Favourite = require('../models/Favourite')
 const cloudinary = require('../config/cloudinary')
 
 // Create a new product listing
-
 const createProduct = async (req, res) => {
   try {
     const {
@@ -63,49 +62,43 @@ const createProduct = async (req, res) => {
   }
 }
 
-
-
-
+// Get all available products
 const getProducts = async (req, res) => {
   try {
-    
-   const {
-  search,
-  category,
-  minPrice,
-  maxPrice,
-  sort,
-  page = 1,
-  limit = 10,
-} = req.query
+    const {
+      search,
+      category,
+      minPrice,
+      maxPrice,
+      sort,
+      page = 1,
+      limit = 10,
+    } = req.query
 
-const currentPage = Math.max(1, parseInt(page, 10) || 1)
-const pageSize = Math.min(50, Math.max(1, parseInt(limit, 10) || 10))
-const skip = (currentPage - 1) * pageSize
+    const currentPage = Math.max(1, parseInt(page, 10) || 1)
+    const pageSize = Math.min(50, Math.max(1, parseInt(limit, 10) || 10))
+    const skip = (currentPage - 1) * pageSize
 
     const filter = {
       status: 'available',
     }
 
-    // Filter products by category
-if (category) {
-  filter.category = category
-}
+    if (category) {
+      filter.category = category
+    }
 
-// Filter products by price range
-if (minPrice !== undefined || maxPrice !== undefined) {
-  filter.price = {}
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      filter.price = {}
 
-  if (minPrice !== undefined) {
-    filter.price.$gte = Number(minPrice)
-  }
+      if (minPrice !== undefined) {
+        filter.price.$gte = Number(minPrice)
+      }
 
-  if (maxPrice !== undefined) {
-    filter.price.$lte = Number(maxPrice)
-  }
-}
+      if (maxPrice !== undefined) {
+        filter.price.$lte = Number(maxPrice)
+      }
+    }
 
-    // Search product titles and descriptions
     if (search) {
       filter.$or = [
         { title: { $regex: search, $options: 'i' } },
@@ -115,32 +108,31 @@ if (minPrice !== undefined || maxPrice !== undefined) {
 
     const totalProducts = await Product.countDocuments(filter)
 
-const products = await Product.find(filter)
-  .populate('seller', 'fullName email')
-  .populate('category', 'name')
-  .populate('university', 'name abbreviation')
-  .sort(
-    sort === 'price-asc'
-      ? { price: 1 }
-      : sort === 'price-desc'
-        ? { price: -1 }
-        : { createdAt: -1 }
-  )
-  .skip(skip)
-  .limit(pageSize)
+    const products = await Product.find(filter)
+      .populate('seller', 'fullName email')
+      .populate('category', 'name')
+      .populate('university', 'name abbreviation')
+      .sort(
+        sort === 'price-asc'
+          ? { price: 1 }
+          : sort === 'price-desc'
+            ? { price: -1 }
+            : { createdAt: -1 }
+      )
+      .skip(skip)
+      .limit(pageSize)
 
-const totalPages = Math.ceil(totalProducts / pageSize)
+    const totalPages = Math.ceil(totalProducts / pageSize)
 
     res.status(200).json({
-  success: true,
-  count: products.length,
-  totalProducts,
-  currentPage,
-  totalPages,
-  pageSize,
-  products,
-})
-
+      success: true,
+      count: products.length,
+      totalProducts,
+      currentPage,
+      totalPages,
+      pageSize,
+      products,
+    })
   } catch (error) {
     console.error('Get products error:', error)
 
@@ -150,7 +142,6 @@ const totalPages = Math.ceil(totalProducts / pageSize)
     })
   }
 }
-
 
 // Get a single product by ID
 const getProductById = async (req, res) => {
@@ -181,9 +172,7 @@ const getProductById = async (req, res) => {
   }
 }
 
-
 // Update a product listing
-
 const updateProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id)
@@ -213,12 +202,15 @@ const updateProduct = async (req, res) => {
       status,
     } = req.body
 
-    if (price !== undefined && (
-      price === null ||
-      price === '' ||
-      !Number.isFinite(Number(price)) ||
-      Number(price) < 0
-    )) {
+    if (
+      price !== undefined &&
+      (
+        price === null ||
+        price === '' ||
+        !Number.isFinite(Number(price)) ||
+        Number(price) < 0
+      )
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Please provide a valid price',
@@ -269,7 +261,6 @@ const updateProduct = async (req, res) => {
     if (images !== undefined) product.images = images
     if (status !== undefined) product.status = status
 
-    // Save the updated product
     await product.save()
 
     // Delete images that are no longer attached to the product
@@ -333,10 +324,7 @@ const updateProduct = async (req, res) => {
   }
 }
 
-
-
-
-
+// Delete a product listing (seller only)
 const deleteProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id)
@@ -367,7 +355,6 @@ const deleteProduct = async (req, res) => {
       }
     }
 
-    // Delete product from MongoDB
     await product.deleteOne()
 
     res.status(200).json({
@@ -384,14 +371,128 @@ const deleteProduct = async (req, res) => {
   }
 }
 
+// Delete a product listing (admin only)
+const deleteProductAdmin = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id)
 
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: 'Product not found',
+      })
+    }
 
+    // Delete product images from Cloudinary
+    for (const image of product.images) {
+      if (image.publicId) {
+        try {
+          await cloudinary.uploader.destroy(image.publicId)
+        } catch (error) {
+          console.error(
+            'Admin Cloudinary image deletion error:',
+            error.message
+          )
+        }
+      }
+    }
 
+    // Delete product from MongoDB
+    await product.deleteOne()
+
+    res.status(200).json({
+      success: true,
+      message: 'Product listing permanently deleted by administrator',
+    })
+  } catch (error) {
+    console.error('Admin delete product error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to delete product listing',
+    })
+  }
+}
+
+// Get all product listings (Admin only)
+const getAllProductsAdmin = async (req, res) => {
+  try {
+    const {
+      search,
+      status,
+      category,
+      page = 1,
+      limit = 10,
+    } = req.query
+
+    const currentPage = Math.max(1, parseInt(page, 10) || 1)
+    const pageSize = Math.min(50, Math.max(1, parseInt(limit, 10) || 10))
+    const skip = (currentPage - 1) * pageSize
+
+    const filter = {}
+
+    // Filter by listing status
+    const validStatuses = ['available', 'sold', 'hidden']
+
+    if (status) {
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid product status.',
+        })
+      }
+
+      filter.status = status
+    }
+
+    // Filter by category
+    if (category) {
+      filter.category = category
+    }
+
+    // Search product titles and descriptions
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+      ]
+    }
+
+    const totalProducts = await Product.countDocuments(filter)
+
+    const products = await Product.find(filter)
+      .populate('seller', 'fullName email')
+      .populate('category', 'name')
+      .populate('university', 'name abbreviation')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(pageSize)
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      totalProducts,
+      currentPage,
+      totalPages: Math.ceil(totalProducts / pageSize),
+      pageSize,
+      products,
+    })
+  } catch (error) {
+    console.error('Admin get products error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to retrieve product listings.',
+    })
+  }
+}
 
 module.exports = {
   createProduct,
   getProducts,
+  getAllProductsAdmin,
   getProductById,
   updateProduct,
   deleteProduct,
+  deleteProductAdmin,
 }

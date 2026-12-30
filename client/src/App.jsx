@@ -1,5 +1,6 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
@@ -12,8 +13,11 @@ import Profile from './pages/Profile'
 import Favourites from './pages/Favourites'
 import Messages from './pages/Messages'
 import Notifications from './pages/Notifications'
+
 import AdminDashboard from './pages/AdminDashboard'
 import AdminUsers from './pages/AdminUsers'
+import AdminProducts from './pages/AdminProducts'
+
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
 import MainLayout from './layouts/MainLayout'
@@ -23,11 +27,14 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
+
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<MainLayout />}>
+
+            {/* Student Pages */}
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/products" element={<Marketplace />} />
             <Route path="/products/:id" element={<ProductDetails />} />
@@ -39,6 +46,7 @@ function App() {
             <Route path="/messages" element={<Messages />} />
             <Route path="/notifications" element={<Notifications />} />
 
+            {/* Admin Pages */}
             <Route
               path="/admin"
               element={
@@ -56,6 +64,16 @@ function App() {
                 </AdminRoute>
               }
             />
+
+            <Route
+              path="/admin/products"
+              element={
+                <AdminRoute>
+                  <AdminProducts />
+                </AdminRoute>
+              }
+            />
+
           </Route>
         </Route>
       </Routes>
