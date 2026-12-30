@@ -1,7 +1,7 @@
 
 const Category = require('../models/Category')
 
-// Get all active categories
+// Get all active categories (public)
 const getCategories = async (req, res) => {
   try {
     const categories = await Category.find({
@@ -23,8 +23,27 @@ const getCategories = async (req, res) => {
   }
 }
 
+// Get all categories (admin only)
+const getAllCategoriesAdmin = async (req, res) => {
+  try {
+    const categories = await Category.find().sort({ name: 1 })
 
-// Get a single category by ID
+    res.status(200).json({
+      success: true,
+      count: categories.length,
+      categories,
+    })
+  } catch (error) {
+    console.error('Get all categories error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to retrieve categories',
+    })
+  }
+}
+
+// Get a single active category
 const getCategoryById = async (req, res) => {
   try {
     const category = await Category.findById(req.params.id)
@@ -50,21 +69,11 @@ const getCategoryById = async (req, res) => {
   }
 }
 
-
-// Create a new category (admin only)
+// Create a category (admin only)
 const createCategory = async (req, res) => {
   try {
-    // Check whether the logged-in user is an admin
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        message: 'Only administrators can create categories',
-      })
-    }
-
     const { name, description, image } = req.body
 
-    // Check required fields
     if (!name || !name.trim()) {
       return res.status(400).json({
         success: false,
@@ -72,7 +81,6 @@ const createCategory = async (req, res) => {
       })
     }
 
-    // Check whether the category already exists
     const existingCategory = await Category.findOne({
       name: name.trim(),
     })
@@ -105,17 +113,9 @@ const createCategory = async (req, res) => {
   }
 }
 
-
-// Update an existing category (admin only)
+// Update a category (admin only)
 const updateCategory = async (req, res) => {
   try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        message: 'Only administrators can update categories',
-      })
-    }
-
     const category = await Category.findById(req.params.id)
 
     if (!category) {
@@ -128,7 +128,7 @@ const updateCategory = async (req, res) => {
     const { name, description, image, isActive } = req.body
 
     if (name !== undefined) {
-      if (!name.trim()) {
+      if (typeof name !== 'string' || !name.trim()) {
         return res.status(400).json({
           success: false,
           message: 'Category name cannot be empty',
@@ -150,9 +150,24 @@ const updateCategory = async (req, res) => {
       category.name = name.trim()
     }
 
-    if (description !== undefined) category.description = description
-    if (image !== undefined) category.image = image
-    if (isActive !== undefined) category.isActive = isActive
+    if (description !== undefined) {
+      category.description = description
+    }
+
+    if (image !== undefined) {
+      category.image = image
+    }
+
+    if (isActive !== undefined) {
+      if (typeof isActive !== 'boolean') {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid category status',
+        })
+      }
+
+      category.isActive = isActive
+    }
 
     await category.save()
 
@@ -171,17 +186,9 @@ const updateCategory = async (req, res) => {
   }
 }
 
-
-// Delete a category (admin only)
+// Deactivate a category (admin only)
 const deleteCategory = async (req, res) => {
   try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        message: 'Only administrators can delete categories',
-      })
-    }
-
     const category = await Category.findById(req.params.id)
 
     if (!category) {
@@ -208,21 +215,18 @@ const deleteCategory = async (req, res) => {
       category,
     })
   } catch (error) {
-    console.error('Delete category error:', error)
+    console.error('Deactivate category error:', error)
 
     res.status(500).json({
       success: false,
-      message: 'Unable to delete category',
+      message: 'Unable to deactivate category',
     })
   }
 }
 
-
-
-
-
 module.exports = {
   getCategories,
+  getAllCategoriesAdmin,
   getCategoryById,
   createCategory,
   updateCategory,

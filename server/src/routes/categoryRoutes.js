@@ -4,6 +4,7 @@ const router = express.Router()
 
 const {
   getCategories,
+  getAllCategoriesAdmin,
   getCategoryById,
   createCategory,
   updateCategory,
@@ -12,19 +13,35 @@ const {
 
 const { protect } = require('../middleware/authMiddleware')
 
-// Get all active categories
+// Admin authorization
+const adminOnly = (req, res, next) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({
+      success: false,
+      message: 'Access denied. Administrators only.',
+    })
+  }
+
+  next()
+}
+
+// Get active categories (public)
 router.get('/', getCategories)
 
-// Create a new category (admin only)
-router.post('/', protect, createCategory)
+// Get all categories, including inactive (admin only)
+// Keep this route before /:id
+router.get('/admin/all', protect, adminOnly, getAllCategoriesAdmin)
 
-// Get a single category
+// Create a category (admin only)
+router.post('/', protect, adminOnly, createCategory)
+
+// Get a single active category
 router.get('/:id', getCategoryById)
 
 // Update a category (admin only)
-router.put('/:id', protect, updateCategory)
+router.put('/:id', protect, adminOnly, updateCategory)
 
-// Delete a category (admin only)
-router.delete('/:id', protect, deleteCategory)
+// Deactivate a category (admin only)
+router.delete('/:id', protect, adminOnly, deleteCategory)
 
 module.exports = router
