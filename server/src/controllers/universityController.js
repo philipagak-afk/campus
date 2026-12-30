@@ -238,10 +238,31 @@ const deleteUniversity = async (req, res) => {
   }
 }
 
+// Get all universities for admin management
+const getAllUniversitiesAdmin = async (req, res) => {
+  try {
+    const universities = await University.find().sort({ name: 1 })
+
+    res.status(200).json({
+      success: true,
+      count: universities.length,
+      universities,
+    })
+  } catch (error) {
+    console.error('Get all universities error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to retrieve universities',
+    })
+  }
+}
+
 
 module.exports = {
   getUniversities,
   getUniversityById,
+  getAllUniversitiesAdmin,
   createUniversity,
   updateUniversity,
   deleteUniversity,

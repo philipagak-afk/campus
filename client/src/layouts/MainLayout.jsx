@@ -38,6 +38,7 @@ function MainLayout() {
     { name: 'Product Management', path: '/admin/products', icon: Package },
     { name: 'Category Management', path: '/admin/categories', icon: Tags },
     { name: 'Report Management', path: '/admin/reports', icon: Flag },
+    { name: 'University Management', path: '/admin/universities', icon: GraduationCap},
   ]
 
   const mobileNavigation = [

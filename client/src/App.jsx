@@ -19,6 +19,7 @@ import AdminUsers from './pages/AdminUsers'
 import AdminProducts from './pages/AdminProducts'
 import AdminCategories from './pages/AdminCategories'
 import AdminReports from './pages/AdminReports'
+import AdminUniversities from './pages/AdminUniversities'
 
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
@@ -93,6 +94,15 @@ function App() {
                </AdminRoute>
              }
            />
+
+           <Route
+             path="/admin/universities"
+             element={
+               <AdminRoute>
+                  <AdminUniversities />
+               </AdminRoute>
+             }
+          />
 
           </Route>
         </Route>
