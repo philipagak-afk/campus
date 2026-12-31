@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Camera,
   ImagePlus,
+  Circle,
 } from 'lucide-react'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
@@ -212,6 +213,37 @@ function Profile() {
 
   const displayedPicture = preview || formData.profilePicture
 
+  const profileItems = [
+    {
+      label: 'Full name',
+      completed: Boolean(formData.fullName.trim()),
+      icon: UserRound,
+    },
+    {
+      label: 'Phone number',
+      completed: Boolean(formData.phone.trim()),
+      icon: Phone,
+    },
+    {
+      label: 'University',
+      completed: Boolean(formData.university),
+      icon: GraduationCap,
+    },
+    {
+      label: 'Profile picture',
+      completed: Boolean(formData.profilePicture),
+      icon: Camera,
+    },
+  ]
+
+  const completedItems = profileItems.filter(
+    (item) => item.completed
+  ).length
+
+  const completionPercentage = Math.round(
+    (completedItems / profileItems.length) * 100
+  )
+
   return (
     <div className="max-w-4xl mx-auto space-y-7">
 
@@ -267,6 +299,75 @@ function Profile() {
 
         <div className="absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/5" />
         <div className="absolute -right-4 -bottom-24 w-48 h-48 rounded-full bg-white/5" />
+      </div>
+
+      {/* Profile Completeness */}
+      <div className="bg-white border border-indigo-100 rounded-2xl p-5 sm:p-7 shadow-sm">
+
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 className="text-lg font-bold text-[#172554]">
+              Profile Completeness
+            </h2>
+
+            <p className="text-sm text-slate-500 mt-1">
+              Complete your profile to help other students know you better.
+            </p>
+          </div>
+
+          <span className="text-2xl font-bold text-indigo-700 shrink-0">
+            {completionPercentage}%
+          </span>
+        </div>
+
+        <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-indigo-600 rounded-full transition-all duration-500"
+            style={{ width: `${completionPercentage}%` }}
+          />
+        </div>
+
+        <p className="text-xs text-slate-500 mt-2">
+          {completedItems} of {profileItems.length} profile details completed
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+          {profileItems.map((item) => {
+            const Icon = item.icon
+
+            return (
+              <div
+                key={item.label}
+                className="flex items-center gap-3 p-3 rounded-xl bg-slate-50"
+              >
+                <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                  item.completed
+                    ? 'bg-emerald-100 text-emerald-600'
+                    : 'bg-indigo-100 text-indigo-600'
+                }`}>
+                  <Icon size={18} />
+                </div>
+
+                <span className="text-sm font-medium text-[#172554] flex-1">
+                  {item.label}
+                </span>
+
+                {item.completed ? (
+                  <CheckCircle2 size={19} className="text-emerald-600" />
+                ) : (
+                  <Circle size={19} className="text-slate-300" />
+                )}
+              </div>
+            )
+          })}
+        </div>
+
+        {completionPercentage === 100 && (
+          <div className="mt-5 p-3 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center gap-2 text-sm text-emerald-700">
+            <CheckCircle2 size={19} />
+            Your profile is complete. Great work!
+          </div>
+        )}
       </div>
 
       {/* Profile Picture */}
