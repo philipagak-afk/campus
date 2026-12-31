@@ -9,6 +9,7 @@ import {
   Camera,
   ImagePlus,
   Circle,
+  Mail,
 } from 'lucide-react'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
@@ -19,6 +20,7 @@ function Profile() {
 
   const [formData, setFormData] = useState({
     fullName: '',
+    email: '',
     phone: '',
     university: '',
     profilePicture: '',
@@ -47,6 +49,7 @@ function Profile() {
 
         setFormData({
           fullName: user.fullName || '',
+          email: user.email || '',
           phone: user.phone || '',
           university: user.university?._id || user.university || '',
           profilePicture: user.profilePicture || '',
@@ -483,6 +486,25 @@ function Profile() {
               placeholder="Enter your full name"
               className="w-full border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-[#172554] placeholder:text-slate-400"
             />
+          </div>
+
+          {/* Email Address */}
+          <div>
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#172554] mb-2">
+              <Mail size={16} className="text-indigo-600" />
+              Email Address
+            </label>
+
+            <input
+              type="email"
+              value={formData.email}
+              readOnly
+              className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 text-slate-500 cursor-not-allowed outline-none"
+            />
+
+            <p className="text-xs text-slate-400 mt-2">
+              Your email address is linked to your account and cannot be changed here.
+            </p>
           </div>
 
           {/* Phone Number */}
