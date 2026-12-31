@@ -7,6 +7,7 @@ const {
   loginUser,
   getMe,
   updateProfile,
+  changePassword,
 } = require('../controllers/authController')
 
 const { protect } = require('../middleware/authMiddleware')
@@ -22,5 +23,8 @@ router.get('/me', protect, getMe)
 
 // Update user profile
 router.put('/profile', protect, updateProfile)
+
+// Change account password
+router.post('/change-password', protect, changePassword)
 
 module.exports = router
