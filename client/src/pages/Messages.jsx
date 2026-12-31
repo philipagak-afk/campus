@@ -248,9 +248,7 @@ function Messages() {
                         </p>
 
                         <span className="text-[10px] text-slate-400 shrink-0">
-                          {formatTime(
-                            conversation.lastMessage?.createdAt
-                          )}
+                          {formatTime(conversation.lastMessage?.createdAt)}
                         </span>
                       </div>
 
@@ -370,11 +368,29 @@ function Messages() {
                         message.sender?._id === currentUserId ||
                         message.sender === currentUserId
 
+                      const otherParticipant = getOtherParticipant(selectedConversation)
+
                       return (
                         <div
                           key={message._id}
-                          className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}
+                          className={`flex items-end gap-2 ${
+                            isMine ? 'justify-end' : 'justify-start'
+                          }`}
                         >
+                          {!isMine && (
+                            <div className="w-8 h-8 shrink-0 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs overflow-hidden">
+                              {otherParticipant?.profilePicture ? (
+                                <img
+                                  src={otherParticipant.profilePicture}
+                                  alt={otherParticipant.fullName || 'Profile'}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                otherParticipant?.fullName?.charAt(0)?.toUpperCase() || 'U'
+                              )}
+                            </div>
+                          )}
+
                           <div
                             className={`max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl ${
                               isMine
