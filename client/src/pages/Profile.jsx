@@ -1,24 +1,36 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   UserRound,
   Phone,
   GraduationCap,
   Save,
   CheckCircle2,
+  Camera,
+  ImagePlus,
 } from 'lucide-react'
 import api from '../services/api'
+import { useAuth } from '../context/AuthContext'
 
 function Profile() {
+  const { setUser } = useAuth()
+  const fileInputRef = useRef(null)
+
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
     university: '',
+    profilePicture: '',
   })
 
   const [universities, setUniversities] = useState([])
+  const [selectedImage, setSelectedImage] = useState(null)
+  const [preview, setPreview] = useState('')
+
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [uploadingPicture, setUploadingPicture] = useState(false)
+
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -36,7 +48,13 @@ function Profile() {
           fullName: user.fullName || '',
           phone: user.phone || '',
           university: user.university?._id || user.university || '',
+          profilePicture: user.profilePicture || '',
         })
+
+        setUser((previousUser) => ({
+          ...previousUser,
+          ...user,
+        }))
 
         setUniversities(universityResponse.data.universities || [])
       } catch (error) {
@@ -47,7 +65,19 @@ function Profile() {
     }
 
     fetchProfileData()
-  }, [])
+  }, [setUser])
+
+  useEffect(() => {
+    if (!selectedImage) {
+      setPreview('')
+      return
+    }
+
+    const imageUrl = URL.createObjectURL(selectedImage)
+    setPreview(imageUrl)
+
+    return () => URL.revokeObjectURL(imageUrl)
+  }, [selectedImage])
 
   const handleChange = (e) => {
     setFormData({
@@ -57,6 +87,81 @@ function Profile() {
 
     setError('')
     setSuccess('')
+  }
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0]
+
+    if (!file) return
+
+    setError('')
+    setSuccess('')
+
+    if (!file.type.startsWith('image/')) {
+      setError('Please select a valid image file.')
+      e.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image size must not exceed 5 MB.')
+      e.target.value = ''
+      return
+    }
+
+    setSelectedImage(file)
+  }
+
+  const handlePictureUpload = async () => {
+    if (!selectedImage) {
+      setError('Please select an image first.')
+      return
+    }
+
+    setUploadingPicture(true)
+    setError('')
+    setSuccess('')
+
+    try {
+      const imageData = new FormData()
+      imageData.append('image', selectedImage)
+
+      const uploadResponse = await api.post(
+        '/upload/profile',
+        imageData
+      )
+
+      const profilePicture = uploadResponse.data.profilePicture
+
+      const response = await api.put('/auth/profile', {
+        profilePicture,
+      })
+
+      setFormData((previousData) => ({
+        ...previousData,
+        profilePicture: response.data.user.profilePicture,
+      }))
+
+      setUser((previousUser) => ({
+        ...previousUser,
+        profilePicture: response.data.user.profilePicture,
+      }))
+
+      setSelectedImage(null)
+
+      setSuccess('Profile picture updated successfully.')
+    } catch (error) {
+      setError(
+        error.response?.data?.message ||
+        'Unable to upload your profile picture. Please try again.'
+      )
+    } finally {
+      setUploadingPicture(false)
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    }
   }
 
   const handleSubmit = async (e) => {
@@ -72,7 +177,16 @@ function Profile() {
     setSaving(true)
 
     try {
-      const response = await api.put('/auth/profile', formData)
+      const response = await api.put('/auth/profile', {
+        fullName: formData.fullName,
+        phone: formData.phone,
+        university: formData.university,
+      })
+
+      setUser((previousUser) => ({
+        ...previousUser,
+        ...response.data.user,
+      }))
 
       setSuccess(response.data.message || 'Profile updated successfully.')
     } catch (error) {
@@ -95,6 +209,8 @@ function Profile() {
       </div>
     )
   }
+
+  const displayedPicture = preview || formData.profilePicture
 
   return (
     <div className="max-w-4xl mx-auto space-y-7">
@@ -121,8 +237,17 @@ function Profile() {
       {/* Profile Banner */}
       <div className="relative overflow-hidden bg-gradient-to-r from-[#172554] to-indigo-700 rounded-2xl p-6 sm:p-8 text-white">
         <div className="relative z-10 flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center">
-            <UserRound size={32} />
+
+          <div className="w-20 h-20 rounded-2xl bg-white/15 border border-white/20 overflow-hidden flex items-center justify-center shrink-0">
+            {displayedPicture ? (
+              <img
+                src={displayedPicture}
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <UserRound size={38} />
+            )}
           </div>
 
           <div>
@@ -144,8 +269,91 @@ function Profile() {
         <div className="absolute -right-4 -bottom-24 w-48 h-48 rounded-full bg-white/5" />
       </div>
 
+      {/* Profile Picture */}
+      <div className="bg-white border border-indigo-100 rounded-2xl p-5 sm:p-8 shadow-sm">
+
+        <div className="border-b border-slate-100 pb-5 mb-6">
+          <h2 className="text-lg font-bold text-[#172554]">
+            Profile Picture
+          </h2>
+
+          <p className="text-sm text-slate-500 mt-1">
+            Choose a picture that represents you on CampusConnect.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center gap-6">
+
+          <div className="w-28 h-28 rounded-full border-4 border-indigo-100 overflow-hidden bg-indigo-50 flex items-center justify-center shrink-0">
+            {displayedPicture ? (
+              <img
+                src={displayedPicture}
+                alt="Profile preview"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <UserRound size={48} className="text-indigo-400" />
+            )}
+          </div>
+
+          <div className="flex-1 text-center sm:text-left space-y-3">
+
+            <div>
+              <p className="font-semibold text-[#172554]">
+                Upload your photo
+              </p>
+
+              <p className="text-xs text-slate-500 mt-1">
+                JPG, PNG or other image formats. Maximum size: 5 MB.
+              </p>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="hidden"
+            />
+
+            <div className="flex flex-wrap justify-center sm:justify-start gap-3">
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition"
+              >
+                <Camera size={17} />
+                Choose Photo
+              </button>
+
+              {selectedImage && (
+                <button
+                  type="button"
+                  onClick={handlePictureUpload}
+                  disabled={uploadingPicture}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition disabled:opacity-50"
+                >
+                  <ImagePlus size={17} />
+                  {uploadingPicture ? 'Uploading...' : 'Upload Photo'}
+                </button>
+              )}
+
+            </div>
+
+            {selectedImage && (
+              <p className="text-xs text-indigo-600">
+                Selected: {selectedImage.name}
+              </p>
+            )}
+
+          </div>
+        </div>
+      </div>
+
       {/* Profile Form */}
       <div className="bg-white border border-indigo-100 rounded-2xl p-5 sm:p-8 shadow-sm">
+
         <div className="border-b border-slate-100 pb-5 mb-6">
           <h2 className="text-lg font-bold text-[#172554]">
             Personal Information
