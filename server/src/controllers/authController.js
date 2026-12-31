@@ -15,7 +15,6 @@ const registerUser = async (req, res) => {
       university,
     } = req.body
 
-    // Check required fields
     if (!fullName || !email || !password || !university) {
       return res.status(400).json({
         success: false,
@@ -23,7 +22,6 @@ const registerUser = async (req, res) => {
       })
     }
 
-    // Validate password length
     if (password.length < 8) {
       return res.status(400).json({
         success: false,
@@ -31,7 +29,6 @@ const registerUser = async (req, res) => {
       })
     }
 
-    // Check whether the selected university exists
     const universityExists = await University.findById(university)
 
     if (!universityExists) {
@@ -41,7 +38,6 @@ const registerUser = async (req, res) => {
       })
     }
 
-    // Check if user already exists
     const existingUser = await User.findOne({
       email: email.toLowerCase(),
     })
@@ -53,10 +49,8 @@ const registerUser = async (req, res) => {
       })
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 12)
 
-    // Create user with university
     const user = await User.create({
       fullName,
       email,
@@ -65,14 +59,12 @@ const registerUser = async (req, res) => {
       university,
     })
 
-    // Generate JWT
     const token = jwt.sign(
       { userId: user._id },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     )
 
-    // Send response without password
     res.status(201).json({
       success: true,
       message: 'Account created successfully',
@@ -101,7 +93,6 @@ const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body
 
-    // Check required fields
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -109,7 +100,6 @@ const loginUser = async (req, res) => {
       })
     }
 
-    // Find user by email
     const user = await User.findOne({
       email: email.toLowerCase(),
     })
@@ -121,7 +111,6 @@ const loginUser = async (req, res) => {
       })
     }
 
-    // Check account status
     if (!user.isActive) {
       return res.status(403).json({
         success: false,
@@ -129,7 +118,6 @@ const loginUser = async (req, res) => {
       })
     }
 
-    // Compare passwords
     const isPasswordCorrect = await bcrypt.compare(
       password,
       user.password
@@ -142,14 +130,12 @@ const loginUser = async (req, res) => {
       })
     }
 
-    // Generate JWT
     const token = jwt.sign(
       { userId: user._id },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     )
 
-    // Send response without password
     res.status(200).json({
       success: true,
       message: 'Login successful',
@@ -212,9 +198,9 @@ const updateProfile = async (req, res) => {
       })
     }
 
-    // Update allowed profile fields
     if (fullName !== undefined) user.fullName = fullName
     if (phone !== undefined) user.phone = phone
+
     if (university !== undefined) {
       const universityExists = await University.findById(university)
 
@@ -257,9 +243,82 @@ const updateProfile = async (req, res) => {
   }
 }
 
+// Change account password
+const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword, confirmPassword } = req.body
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide your current password and both new password fields',
+      })
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 8 characters long',
+      })
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'New passwords do not match',
+      })
+    }
+
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Your new password must be different from your current password',
+      })
+    }
+
+    const user = await User.findById(req.user._id)
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      })
+    }
+
+    const isCurrentPasswordCorrect = await bcrypt.compare(
+      currentPassword,
+      user.password
+    )
+
+    if (!isCurrentPasswordCorrect) {
+      return res.status(401).json({
+        success: false,
+        message: 'Your current password is incorrect',
+      })
+    }
+
+    user.password = await bcrypt.hash(newPassword, 12)
+
+    await user.save()
+
+    res.status(200).json({
+      success: true,
+      message: 'Password changed successfully',
+    })
+  } catch (error) {
+    console.error('Password change error:', error)
+
+    res.status(500).json({
+      success: false,
+      message: 'Unable to change password. Please try again.',
+    })
+  }
+}
+
 module.exports = {
   registerUser,
   loginUser,
   getMe,
   updateProfile,
+  changePassword,
 }
