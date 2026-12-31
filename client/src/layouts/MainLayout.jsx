@@ -38,7 +38,7 @@ function MainLayout() {
     { name: 'Product Management', path: '/admin/products', icon: Package },
     { name: 'Category Management', path: '/admin/categories', icon: Tags },
     { name: 'Report Management', path: '/admin/reports', icon: Flag },
-    { name: 'University Management', path: '/admin/universities', icon: GraduationCap},
+    { name: 'University Management', path: '/admin/universities', icon: GraduationCap },
   ]
 
   const mobileNavigation = [
@@ -139,8 +139,17 @@ function MainLayout() {
         {/* User Section */}
         <div className="mt-auto p-4 border-t border-white/10">
           <div className="flex items-center gap-3 bg-white/10 rounded-xl p-3">
-            <div className="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-sm font-bold shrink-0">
-              {user?.fullName?.charAt(0)?.toUpperCase() || 'S'}
+
+            <div className="w-10 h-10 rounded-full bg-indigo-500 overflow-hidden flex items-center justify-center text-sm font-bold shrink-0">
+              {user?.profilePicture ? (
+                <img
+                  src={user.profilePicture}
+                  alt={user.fullName || 'Profile'}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                user?.fullName?.charAt(0)?.toUpperCase() || 'S'
+              )}
             </div>
 
             <div className="min-w-0 flex-1">
