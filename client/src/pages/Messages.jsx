@@ -4,7 +4,6 @@ import {
   MessageSquare,
   Send,
   Package,
-  UserRound,
   RefreshCw,
 } from 'lucide-react'
 import api from '../services/api'
@@ -230,8 +229,16 @@ function Messages() {
                         : 'hover:bg-slate-50'
                     }`}
                   >
-                    <div className="w-11 h-11 shrink-0 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
-                      {otherParticipant?.fullName?.charAt(0)?.toUpperCase() || 'U'}
+                    <div className="w-11 h-11 shrink-0 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold overflow-hidden">
+                      {otherParticipant?.profilePicture ? (
+                        <img
+                          src={otherParticipant.profilePicture}
+                          alt={otherParticipant.fullName || 'Profile'}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        otherParticipant?.fullName?.charAt(0)?.toUpperCase() || 'U'
+                      )}
                     </div>
 
                     <div className="min-w-0 flex-1">
@@ -283,8 +290,16 @@ function Messages() {
             <>
               {/* Conversation Header */}
               <div className="p-4 sm:p-5 border-b border-indigo-100 flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0">
-                  {getOtherParticipant(selectedConversation)?.fullName?.charAt(0)?.toUpperCase() || 'U'}
+                <div className="w-11 h-11 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0 overflow-hidden">
+                  {getOtherParticipant(selectedConversation)?.profilePicture ? (
+                    <img
+                      src={getOtherParticipant(selectedConversation).profilePicture}
+                      alt={getOtherParticipant(selectedConversation)?.fullName || 'Profile'}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    getOtherParticipant(selectedConversation)?.fullName?.charAt(0)?.toUpperCase() || 'U'
+                  )}
                 </div>
 
                 <div className="min-w-0 flex-1">
