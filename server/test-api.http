@@ -435,3 +435,12 @@ Authorization: Bearer ""
 ### Get all products (Admin only)
 GET http://localhost:5000/api/products/admin/all
 Authorization: Bearer ""
+
+### Get all categories (Admin)
+GET http://localhost:5000/api/categories/admin/all
+Authorization: Bearer ""
+
+
+### Get all universities (Admin only)
+GET http://localhost:5000/api/universities/admin/all
+Authorization: Bearer ""
